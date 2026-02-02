@@ -1,0 +1,53 @@
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Month</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for ts in timesheets %}
+        <tr>
+            <td>{{ ts.employee.name }}</td>
+            <td>{{ ts.month }}</td>
+            <td>
+                {% if ts.status == 'Rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                {% elif ts.status == 'Approved' %}
+                    <span class="badge bg-success">Approved</span>
+                {% elif ts.status == 'Submitted' %}
+                    <span class="badge bg-primary">Submitted</span>
+                {% else %}
+                    <span class="badge bg-secondary">{{ ts.status }}</span>
+                {% endif %}
+            </td>
+            <td>
+                <!-- Manager/HR Reject Button -->
+                {% if current_user.role in ['Manager','HR','R_Manager'] and ts.status == 'Submitted' %}
+                    <form method="post" style="display:inline;">
+                        <input type="hidden" name="manager_remarks" value="Missing details. Please update.">
+                        <button type="submit"
+                            formaction="{{ url_for('reject_timesheets', employee_id=ts.employee.id, month=ts.month) }}"
+                            class="btn btn-danger btn-sm">
+                            Reject
+                        </button>
+                    </form>
+                {% endif %}
+
+                <!-- Employee Re-Submit Button -->
+                {% if current_user.id == ts.employee.id and ts.status == 'Rejected' %}
+                    <form method="post" style="display:inline;">
+                        <button type="submit"
+                            formaction="{{ url_for('resubmit_timesheet', employee_id=ts.employee.id, month=ts.month) }}"
+                            class="btn btn-warning btn-sm">
+                            Re-Submit
+                        </button>
+                    </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

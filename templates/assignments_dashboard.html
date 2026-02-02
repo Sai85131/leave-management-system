@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Assignments Dashboard{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+    .content {
+        padding: 20px;
+        overflow-y: auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content container mt-5">
+    <h2 class="mb-4">Assignments Dashboard</h2>
+    {% for client in clients %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5>{{ client.name }}</h5>
+            </div>
+            <div class="card-body">
+                <h6>Projects:</h6>
+                <ul class="list-group">
+                    {% for project in client.projects %}
+                        <li class="list-group-item">
+                            <strong>{{ project.name }}</strong>
+                            {% if project.employee_assignments|length > 0 %}
+                                <ul class="mt-2">
+                                    {% for assignment in project.employee_assignments %}
+                                        <li>{{ assignment.employee.name }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="text-muted">No employees assigned yet.</p>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Apply Leave{% endblock %}
+
+{% block extra_head %}
+<style>
+    .content {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+    .form-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .form-box,
+    .holiday-list {
+        flex: 1 1 48%;
+        background: #fff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        min-width: 300px;
+    }
+
+    label {
+        display: block;
+        margin: 15px 10px 5px;
+    }
+
+    input,
+    select,
+    textarea {
+        width: 95%;
+        margin: 0 10px;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+
+    .submit-btn {
+        background-color: #0024ee;
+        color: white;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 4px;
+        margin-top: 20px;
+        margin-left: 10px;
+        cursor: pointer;
+    }
+
+    .holiday-list ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .holiday-list li {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        border-bottom: 1px solid #eee;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+</div>
+
+<div class="content">
+    <div class="form-container">
+        <div class="form-box">
+            <h3>Apply For Leave</h3>
+            <form method="POST" id="leaveForm">
+                <label>Leave Type:</label>
+                <select name="leave_type" required>
+                    <option value="Sick">Sick Leave</option>
+                    <option value="Half Day leave">Half Day Leave</option>
+                    <option value="Casual">Casual Leave</option>
+                    <option value="Maternity">Maternity Leave</option>
+                    <option value="Paternity">Paternity Leave</option>
+                </select>
+                {% if assigned_clients|length > 1 %}
+                <label for="client">Select Client:</label>
+                <select name="client" id="client" required>
+                    {% for c in assigned_clients %}
+                        <option value="{{ c.name }}" {% if c.name == client %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+                {% elif assigned_clients|length == 1 %}
+                <input type="hidden" name="client" value="{{ assigned_clients[0].name }}">
+                {% endif %}
+
+                <label>Start Date:</label>
+                <input type="date" name="start_date" id="start_date" required>
+                <label>End Date:</label>
+                <input type="date" name="end_date" id="end_date" required>
+                <label>Reason:</label>
+                <textarea name="reason" rows="4" cols="50" required></textarea>
+                <button type="submit" class="submit-btn">Submit Leave Request</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function showLoading() {
+        document.getElementById("loadingOverlay").style.display = "flex";
+    }
+
+    // Function to check if the selected date is Saturday or Sunday
+    function isWeekend(dateString) {
+        const date = new Date(dateString);
+        const day = date.getDay();
+        return day === 6 || day === 0; // Saturday (6) and Sunday (0)
+    }
+
+    // Function to validate dates when they change
+    function validateDateInput(dateInput, isStartDate = true) {
+        if (dateInput.value) {
+            if (isWeekend(dateInput.value)) {
+                Swal.fire({
+                    title: 'Weekend Selected',
+                    text: 'You cannot apply for leave on weekends (Saturday and Sunday). Please select a weekday.',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+                dateInput.value = ''; // Clear the invalid date
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Validate the leave dates on form submission
+    function validateLeaveDates() {
+        const startDate = document.getElementById('start_date').value;
+        const endDate = document.getElementById('end_date').value;
+
+        if (!startDate || !endDate) {
+            Swal.fire({
+                title: 'Missing Dates',
+                text: 'Please select both start and end dates.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            return false;
+        }
+
+        // Check if start date is after end date
+        if (new Date(startDate) > new Date(endDate)) {
+            Swal.fire({
+                title: 'Invalid Date Range',
+                text: 'Start date cannot be after end date.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            return false;
+        }
+
+        // Check for weekends
+        if (isWeekend(startDate) || isWeekend(endDate)) {
+            Swal.fire({
+                title: 'Weekend Selected',
+                text: 'You cannot apply for leave on weekends (Saturday and Sunday). Please select weekdays.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            return false;
+        }
+
+        return true;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Add event listeners for date inputs
+        document.getElementById('start_date').addEventListener('change', function() {
+            validateDateInput(this, true);
+        });
+        
+        document.getElementById('end_date').addEventListener('change', function() {
+            validateDateInput(this, false);
+        });
+
+        // Form submission handler
+        document.getElementById('leaveForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (validateLeaveDates()) {
+                showLoading();
+                this.submit();
+            }
+        });
+
+        // Handle flashed messages
+        const messages = JSON.parse('{{ get_flashed_messages(with_categories=true) | tojson | safe }}');
+        if (messages && messages.length > 0) {
+            document.getElementById("loadingOverlay").style.display = "none";
+            messages.forEach(([category, text]) => {
+                if (category.includes('apply_leave_')) {
+                    Swal.fire({
+                        title: category.includes('success') ? 'Success' : 'Error',
+                        text: text || 'Something went wrong!',
+                        icon: category.includes('success') ? 'success' : 'error',
+                        confirmButtonText: 'OK',
+                        timer: 3000,
+                        timerProgressBar: true,
+                    });
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

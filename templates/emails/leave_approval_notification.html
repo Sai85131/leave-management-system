@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Leave Request Approved</title>
+</head>
+<body>
+    <p>Dear {{ employee.name }},</p>
+    <p>Your leave request (ID: {{ leave_request.id }}) has been <strong>approved</strong>.</p>
+    <p><strong>Details:</strong></p>
+    <ul>
+        <li>Leave Type: {{ leave_request.leave_type }}</li>
+        <li>Start Date: {{ leave_request.start_date.strftime('%d/%m/%Y') }}</li>
+        <li>End Date: {{ leave_request.end_date.strftime('%d/%m/%Y') }}</li>
+    </ul>
+    <p>Best regards,</p>
+    <p><strong>Leave Management System</strong></p>
+</body>
+</html>

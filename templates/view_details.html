@@ -1,0 +1,520 @@
+{% extends "base.html" %}
+{% block title %}Approved Hours – {{ employee.name }}{% endblock %}
+{% block extra_head %}
+<style>
+   table {
+        width: 100%;
+        border-style: double;
+        margin: 20px 0;
+        background-color: #fcfcfc;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 5px 5px 6px rgba(0, 0, 0, 0.05);
+    }
+ 
+    th,
+    td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ffffff;
+    }
+ 
+    th {
+        background-color: #f3f5f6;
+        color: #000000;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+ 
+    table tr:hover {
+        background-color: #eaf5ff;
+        transition: background-color 0.2s ease-in-out;
+    }
+ 
+    .previewBtn,
+    .download-btn,
+    .editBtn,
+    .saveBtn {
+        padding: 10px 20px;
+        margin: 10px 10px 20px 0;
+        font-size: 14px;
+        font-weight: bold;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.3s ease;
+    }
+ 
+    .previewBtn {
+        background-color: #007bff;
+        color: white;
+    }
+ 
+    .previewBtn:hover {
+        background-color: #0056b3;
+    }
+ 
+    .download-btn {
+        background-color: #28a745;
+        color: white;
+        text-decoration: none;
+    }
+ 
+    .download-btn:hover {
+        background-color: #1e7e34;
+        color: #fff;
+    }
+   
+    .editBtn {
+        background-color: #007bff;
+        color: white;
+    }
+   
+    .editBtn:hover {
+        background-color: #0056b3;
+    }
+   
+    .saveBtn {
+        background-color: #28a745;
+        color: white;
+        display: none;
+    }
+   
+    .saveBtn:hover {
+        background-color: #1e7e34;
+    }
+   
+    .cancelBtn {
+        background-color: #e62929ff;
+        color: white;
+        display: none;
+        padding: 10px 20px;
+        margin: 10px 10px 20px 0;
+        font-size: 14px;
+        font-weight: bold;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.3s ease;
+    }
+   
+    .cancelBtn:hover {
+        background-color: #e62929ff;
+    }
+ 
+    select {
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid #e4e4e4;
+        margin-right: 10px;
+    }
+   
+    .weekend {
+        color: #666;
+        font-style: italic;
+    }
+   
+    .client-total {
+        font-weight: bold;
+        margin-top: 10px;
+        padding: 5px;
+        background-color: #f3f5f6;
+        border-radius: 4px;
+        display: inline-block;
+    }
+   
+    .hours-input {
+        width: 80px;
+        padding: 5px;
+        text-align: center;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+   
+    .hours-input:focus {
+        border-color: #007bff;
+        outline: none;
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+    }
+</style>
+{% endblock %}
+ 
+{% block content %}
+<h1>Timesheets for {{ employee.name }}</h1>
+{% for month in sorted_months %}
+  <h3>{{ month }}</h3>
+  <p><strong>
+    Total Hours: {{ total_hours_by_month[month] }}</strong>
+  </p>
+  <p><strong>
+    <span class="total-hours" id="calculated-total-{{ month }}"></strong>
+    </span>
+  </p>
+ 
+  {% set clients = timesheets_by_month[month]|map(attribute='client')|unique|list %}
+  {% set projects = timesheets_by_month[month]|map(attribute='project')|unique|list %}
+ 
+  <!-- Filter Section -->
+  {% if clients|length > 1 or projects|length > 1 %}
+  <div class="filter-section">
+    {% if clients|length > 1 %}
+      <label for="clientFilter-{{ month }}">Client:</label>
+      <select id="clientFilter-{{ month }}" onchange="filterTable('{{ month }}')">
+        <option value="all">All Clients</option>
+        {% for client in clients %}
+          <option value="{{ client }}">{{ client }}</option>
+        {% endfor %}
+      </select>
+    {% endif %}
+   
+    {% if projects|length > 1 %}
+      <label for="projectFilter-{{ month }}">Project:</label>
+      <select id="projectFilter-{{ month }}" onchange="filterTable('{{ month }}')">
+        <option value="all">All Projects</option>
+        {% for project in projects %}
+          <option value="{{ project }}">{{ project }}</option>
+        {% endfor %}
+      </select>
+    {% endif %}
+  </div>
+  {% endif %}
+ 
+  <table id="table-{{ month }}" data-month="{{ month }}">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Employee ID</th>
+        <th>Employee Name</th>
+        <th>Client</th>
+        <th>Project</th>
+        <th>Hours Worked</th>
+        <th>Remarks</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ts in timesheets_by_month[month] %}
+        <tr data-client="{{ ts.client }}" data-project="{{ ts.project }}">
+          <td>{{ ts.formatted_date }}</td>
+          <td>{{ ts.employee_id }}</td>
+          <td>{{ ts.employee_name }}</td>
+          <td>{{ ts.client }}</td>
+          <td>{{ ts.project }}</td>
+          <td class="hours-cell" data-original="{{ ts.hours_worked }}">{{ ts.hours_worked }}</td>
+          <td>{{ ts.remarks }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+ 
+  <!-- Buttons moved here, below the table (functionality unchanged) -->
+  <div class="button-group buttons-below-table">
+    <button class="editBtn" data-month="{{ month }}">Edit Hours</button>
+    <button class="saveBtn" data-month="{{ month }}">Save Changes</button>
+    <button class="cancelBtn" data-month="{{ month }}">Cancel</button>
+  </div>
+ 
+ 
+{% endfor %}
+ 
+<script>
+let editingModes = {};
+let originalData = {};
+ 
+function filterTable(month) {
+  const clientFilter = document.getElementById(`clientFilter-${month}`);
+  const projectFilter = document.getElementById(`projectFilter-${month}`);
+ 
+  const clientVal = clientFilter ? clientFilter.value : 'all';
+  const projectVal = projectFilter ? projectFilter.value : 'all';
+ 
+  const table = document.getElementById(`table-${month}`);
+  const rows = table.querySelectorAll('tbody tr');
+ 
+  let visibleRowCount = 0;
+  let clientTotals = {};
+  let projectTotals = {};
+ 
+  rows.forEach(row => {
+    const rowClient = row.dataset.client;
+    const rowProject = row.dataset.project;
+   
+    const matchClient = clientVal === 'all' || rowClient === clientVal;
+    const matchProject = projectVal === 'all' || rowProject === projectVal;
+   
+    if (matchClient && matchProject) {
+      row.style.display = '';
+      visibleRowCount++;
+     
+      // Calculate totals for visible rows
+      const hoursCell = row.querySelector('.hours-cell');
+      let hours = 0;
+     
+      if (editingModes[month]) {
+        const input = hoursCell.querySelector('.hours-input');
+        hours = parseFloat(input?.value || 0);
+      } else {
+        hours = parseFloat(hoursCell.textContent || 0);
+      }
+     
+      if (!isNaN(hours)) {
+        // Client totals
+        if (!clientTotals[rowClient]) {
+          clientTotals[rowClient] = 0;
+        }
+        clientTotals[rowClient] += hours;
+       
+        // Project totals
+        if (!projectTotals[rowProject]) {
+          projectTotals[rowProject] = 0;
+        }
+        projectTotals[rowProject] += hours;
+      }
+    } else {
+      row.style.display = 'none';
+    }
+  });
+ 
+  // Update client totals display
+  updateClientTotalsDisplay(month, clientTotals, projectTotals, clientVal, projectVal);
+ 
+  // Update the main total calculation
+  updateTotalHours(month);
+ 
+  // Show message if no rows match the filter
+  showNoDataMessage(month, visibleRowCount);
+}
+ 
+function updateClientTotalsDisplay(month, clientTotals, projectTotals, selectedClient, selectedProject) {
+  const totalsContainer = document.getElementById(`client-totals-${month}`);
+  if (!totalsContainer) return;
+ 
+  let totalsHtml = '';
+ 
+  // Show client totals if not filtered by specific client
+  if (selectedClient === 'all' && Object.keys(clientTotals).length > 1) {
+    totalsHtml += '<h4>Client Totals:</h4>';
+    for (const [client, total] of Object.entries(clientTotals)) {
+      totalsHtml += `<div class="client-total">${client}: ${total.toFixed(1)} hours</div>`;
+    }
+  }
+ 
+  // Show project totals if not filtered by specific project
+  if (selectedProject === 'all' && Object.keys(projectTotals).length > 1) {
+    totalsHtml += '<h4>Project Totals:</h4>';
+    for (const [project, total] of Object.entries(projectTotals)) {
+      totalsHtml += `<div class="client-total">${project}: ${total.toFixed(1)} hours</div>`;
+    }
+  }
+ 
+  totalsContainer.innerHTML = totalsHtml;
+}
+ 
+function showNoDataMessage(month, visibleRowCount) {
+  const table = document.getElementById(`table-${month}`);
+  let noDataRow = table.querySelector('.no-data-row');
+ 
+  if (visibleRowCount === 0) {
+    if (!noDataRow) {
+      const tbody = table.querySelector('tbody');
+      noDataRow = document.createElement('tr');
+      noDataRow.className = 'no-data-row';
+      noDataRow.innerHTML = '<td colspan="5" style="text-align: center; font-style: italic; color: #666;">No data matches the selected filters</td>';
+      tbody.appendChild(noDataRow);
+    }
+    noDataRow.style.display = '';
+  } else if (noDataRow) {
+    noDataRow.style.display = 'none';
+  }
+}
+ 
+function enableEditMode(month) {
+  editingModes[month] = true;
+  const table = document.getElementById(`table-${month}`);
+  table.classList.add('edit-mode');
+ 
+  // Store original data
+  originalData[month] = {};
+ 
+  // Convert hours cells to input fields
+  const hoursCells = table.querySelectorAll('.hours-cell');
+  hoursCells.forEach((cell, index) => {
+    const originalValue = cell.textContent.trim();
+    originalData[month][index] = originalValue;
+   
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.className = 'hours-input';
+    input.value = originalValue;
+    input.min = '0';
+    input.max = '24';
+    input.step = '0.5';
+   
+    // Add event listener for real-time total calculation
+    input.addEventListener('input', () => {
+      updateTotalHours(month);
+      filterTable(month); // Re-apply filters to update totals
+    });
+   
+    cell.innerHTML = '';
+    cell.appendChild(input);
+    cell.classList.add('hours-editable');
+  });
+ 
+  // Show/hide buttons
+  document.querySelector(`button[data-month="${month}"].editBtn`).style.display = 'none';
+  document.querySelector(`button[data-month="${month}"].saveBtn`).style.display = 'inline-block';
+  document.querySelector(`button[data-month="${month}"].cancelBtn`).style.display = 'inline-block';
+ 
+  updateTotalHours(month);
+  filterTable(month); // Re-apply current filters
+}
+ 
+function disableEditMode(month) {
+  editingModes[month] = false;
+  const table = document.getElementById(`table-${month}`);
+  table.classList.remove('edit-mode');
+ 
+  // Convert input fields back to text
+  const hoursCells = table.querySelectorAll('.hours-cell');
+  hoursCells.forEach((cell) => {
+    const input = cell.querySelector('.hours-input');
+    if (input) {
+      cell.textContent = input.value;
+      cell.classList.remove('hours-editable');
+    }
+  });
+ 
+  // Show/hide buttons
+  document.querySelector(`button[data-month="${month}"].editBtn`).style.display = 'inline-block';
+  document.querySelector(`button[data-month="${month}"].saveBtn`).style.display = 'none';
+  document.querySelector(`button[data-month="${month}"].cancelBtn`).style.display = 'none';
+ 
+  updateTotalHours(month);
+  filterTable(month); // Re-apply current filters
+}
+ 
+function cancelEditMode(month) {
+  const table = document.getElementById(`table-${month}`);
+ 
+  // Restore original values
+  const hoursCells = table.querySelectorAll('.hours-cell');
+  hoursCells.forEach((cell, index) => {
+    if (originalData[month] && originalData[month][index] !== undefined) {
+      cell.textContent = originalData[month][index];
+    }
+    cell.classList.remove('hours-editable');
+  });
+ 
+  disableEditMode(month);
+}
+ 
+function updateTotalHours(month) {
+  const table = document.getElementById(`table-${month}`);
+  const visibleRows = Array.from(table.querySelectorAll('tbody tr')).filter(row =>
+    row.style.display !== 'none' && !row.classList.contains('no-data-row')
+  );
+ 
+  let total = 0;
+  visibleRows.forEach(row => {
+    const hoursCell = row.querySelector('.hours-cell');
+    if (!hoursCell) return; // Skip if no hours cell (like no-data row)
+   
+    let hours = 0;
+   
+    if (editingModes[month]) {
+      const input = hoursCell.querySelector('.hours-input');
+      hours = parseFloat(input?.value || 0);
+    } else {
+      hours = parseFloat(hoursCell.textContent || 0);
+    }
+   
+    if (!isNaN(hours)) {
+      total += hours;
+    }
+  });
+ 
+  const totalElement = document.getElementById(`calculated-total-${month}`);
+  if (totalElement) {
+    totalElement.textContent = `Calculated: ${total.toFixed(1)}`;
+  }
+}
+ 
+function saveChanges(month) {
+  const table = document.getElementById(`table-${month}`);
+  const hoursCells = table.querySelectorAll('.hours-cell');
+  const updatedData = [];
+  let hasError = false;
+ 
+  // Collect all the updated data
+  hoursCells.forEach((cell, index) => {
+    const input = cell.querySelector('.hours-input');
+    if (input) {
+      const value = parseFloat(input.value) || 0;
+      if (value < 0 || value > 24) {
+        alert(`Invalid hours value: ${value}. Please enter a value between 0 and 24.`);
+        hasError = true;
+        return;
+      }
+      updatedData.push({
+        index: index,
+        originalValue: originalData[month][index],
+        newValue: value
+      });
+    }
+  });
+ 
+  if (hasError) return false;
+ 
+  // Here you would typically send the data to your backend
+  console.log(`Saving updated timesheet data for ${month}:`, updatedData);
+ 
+  // For demo purposes, we'll just disable edit mode
+  disableEditMode(month);
+ 
+  // You can add an AJAX call here to save to your backend
+  // Example:
+  // fetch('/update-timesheet', {
+  //   method: 'POST',
+  //   headers: { 'Content-Type': 'application/json' },
+  //   body: JSON.stringify({ month: month, data: updatedData })
+  // });
+}
+ 
+document.addEventListener('DOMContentLoaded', () => {
+  // Edit button click handlers
+  document.querySelectorAll('.editBtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const month = btn.dataset.month;
+      enableEditMode(month);
+    });
+  });
+ 
+  // Save button click handlers
+  document.querySelectorAll('.saveBtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const month = btn.dataset.month;
+      saveChanges(month);
+    });
+  });
+ 
+  // Cancel button click handlers
+  document.querySelectorAll('.cancelBtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const month = btn.dataset.month;
+      cancelEditMode(month);
+    });
+  });
+ 
+  // Initialize everything for all months
+  document.querySelectorAll('[data-month]').forEach(element => {
+    const month = element.dataset.month;
+    if (month) {
+      updateTotalHours(month);
+      filterTable(month); // Initialize filters and totals
+    }
+  });
+});
+</script>
+{% endblock %}
+ 

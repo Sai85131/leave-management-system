@@ -1,0 +1,119 @@
+            {% if user.role == 'Employee' %}
+          
+            <a href="{{url_for('dashboard')}}"
+                class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <span class="sidebar-icon"> 
+                <img src="{{ url_for('static', filename='icons/Dashboard.svg') }}" alt="icon" class="image-style">Dashboard</a></span>
+            </a>
+            <a href="{{ url_for('apply_leave') }}"
+                class="sidebar-link {% if request.endpoint == 'apply_leave' %}active{% endif %}">
+                <span class="sidebar-icon"> 
+                <img src="{{ url_for('static', filename='icons/apply_leave.svg') }}" alt="icon" class="image-style">Apply for Leave</a></span>
+            </a>
+            <a href="{{ url_for('view_leaves') }}"
+                class="sidebar-link {% if request.endpoint == 'view_leaves' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/My_leaves.svg') }}"alt="icon" class="image-style">My Leaves</a>
+
+            <a href="{{ url_for('employee_timesheets') }}"
+                class="sidebar-link {% if request.endpoint == 'employee_timesheets' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/Timesheets.svg') }}" alt="icon" class="image-style">Timesheets</a>
+            {% elif user.role == 'Manager' %}
+           
+            <a href="{{url_for('dashboard')}}"
+                class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <span class="sidebar-icon"> 
+                <img src="{{ url_for('static', filename='icons/Dashboard.svg') }}" alt="icon" class="image-style">Dashboard</a></span>
+            <a href="{{ url_for('apply_leave') }}"
+                class="sidebar-link {% if request.endpoint == 'apply_leave' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/apply_leave.svg') }}"alt="icon" class="image-style">Apply for Leave</a>
+            <a href="{{ url_for('view_leaves')}}" class="sidebar-link {% if request.endpoint == 'view_leaves' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/View_leaves.svg') }}" alt="icon" class="image-style">Leave Requests</a>
+                 <a href="{{url_for('set_approved_hours')}}"
+            class="sidebar-link {% if request.endpoint == 'set_approved_hours' %}active{% endif %}">
+            <img src="{{ url_for('static', filename='icons/folder-clock.svg') }}" alt="icon" class="image-style">Approved Hours</a>
+            <a href="{{ url_for('view_my_leaves') }}"
+                class="sidebar-link {% if request.endpoint == 'view_my_leaves' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/My_leaves.svg') }}" alt="icon" class="image-style">My Leaves</a>
+            <a href="{{ url_for('manager_timesheets') }}"
+                class="sidebar-link {% if request.endpoint == 'manager_timesheets' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/employee_timesheets.svg') }}" alt="icon" class="image-style">Team Timesheets</a>
+            <a href="{{ url_for('pending_timesheets') }}"
+                class="sidebar-link {% if request.endpoint == 'pending_timesheets' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/pending_timesheets.svg') }}" alt="icon" class="image-style">Pending Timesheets</a>
+            <a href="{{ url_for('employee_timesheets') }}"
+                class="sidebar-link {% if request.endpoint == 'employee_timesheets' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/Timesheets.svg') }}" alt="icon" class="image-style">Timesheets</a>
+            {% elif user.role == 'R_Manager' %}
+            
+            <a href="{{url_for('dashboard')}}"
+                class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <span class="sidebar-icon"> 
+                <img src="{{ url_for('static', filename='icons/Dashboard.svg') }}" alt="icon" class="image-style">Dashboard</a></span>
+            <a href="{{ url_for('view_leaves')}}" class="sidebar-link {% if request.endpoint == 'view_leaves' %}active{% endif %}">
+            <img src="{{ url_for('static', filename='icons/View_leaves.svg') }}" alt="icon" class="image-style">Leave Requests</a>
+            <a href="{{ url_for('approved_leaves') }}"
+            class="sidebar-link {% if request.endpoint == 'approved_leaves' %}active{% endif %}">
+            <img src="{{ url_for('static', filename='icons/approved_leaves.svg') }}" alt="icon" class="image-style">Approved Leaves</a>
+            <a href="{{ url_for('manager_timesheets') }}" class="sidebar-link"
+                class="sidebar-link {% if request.endpoint == 'manager_timesheets' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/employee_timesheets.svg') }}" alt="icon" class="image-style">Employee Timesheets</a>
+                 <a href="{{url_for('set_approved_hours')}}"
+            class="sidebar-link {% if request.endpoint == 'set_approved_hours' %}active{% endif %}">
+            <img src="{{ url_for('static', filename='icons/folder-clock.svg') }}" alt="icon" class="image-style">Approved Hours</a>
+            <a href="{{ url_for('pending_timesheets') }}"
+                class="sidebar-link {% if request.endpoint == 'pending_timesheets' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/pending_timesheets.svg') }}" alt="icon" class="image-style">Pending Timesheets</a>
+                <a href="{{url_for('employee_client_assignments')}}"
+                class="sidebar-link {% if request.endpoint == 'employee_client_assignments' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/client_assignments.svg') }}" alt="icon" class="image-style">Client Assignments</a>
+             <a href="{{url_for('assignments_dashboard')}}"
+             class="sidebar-link {% if request.endpoint == 'assignments_dashboard' %}active{% endif %}">
+             <img src="{{ url_for('static', filename='icons/assignments_dashboard.svg') }}" alt="icon" class="image-style">Assignments</a>
+            
+             {% elif user.role == 'HR' %}
+           
+            <a href="{{url_for('dashboard')}}"
+                class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <span class="sidebar-icon"> 
+                <img src="{{ url_for('static', filename='icons/Dashboard.svg') }}" alt="icon" class="image-style">Dashboard</a></span>
+                <a href="{{ url_for('apply_leave') }}"
+                class="sidebar-link {% if request.endpoint == 'apply_leave' %}active{% endif %}">
+                <span class="sidebar-icon"> 
+                <img src="{{ url_for('static', filename='icons/apply_leave.svg') }}" alt="icon" class="image-style">Apply for Leave</a></span>
+            </a>
+            <a href="{{ url_for('view_leaves') }}"
+                class="sidebar-link {% if request.endpoint == 'view_leaves' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/My_leaves.svg') }}"alt="icon" class="image-style">My Leaves</a>
+            <a href="{{ url_for('manager_timesheets') }}" class="sidebar-link"
+            class="sidebar-link {% if request.endpoint == 'manager_timesheets' %}active{% endif %}">
+            <img src="{{ url_for('static', filename='icons/employee_timesheets.svg') }}" alt="icon" class="image-style">Employee Timesheets</a>
+            <a href="{{ url_for('pending_timesheets') }}"
+                class="sidebar-link {% if request.endpoint == 'pending_timesheets' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/pending_timesheets.svg') }}" alt="icon" class="image-style">Pending Timesheets</a>
+            <a href="{{url_for('manage_clients')}}"
+                            class="sidebar-link {% if request.endpoint == 'manage_clients' %}active{% endif %}">
+                <img src="{{ url_for('static', filename='icons/Add.svg') }}" alt="icon" class="image-style">Add Clients/Projects</a>
+            <a href="{{url_for('manage_assignments')}}"
+            class="sidebar-link {% if request.endpoint == 'manage_assignments' %}active{% endif %}">
+            <img src="{{ url_for('static', filename='icons/manage_assignments.svg') }}" alt="icon" class="image-style">Manage Assignments</a>
+            <a href="{{ url_for('change_assignments') }}"
+            class="sidebar-link {% if request.endpoint == 'change_assignments' %}active{% endif %}">
+            <img src="{{ url_for('static', filename='icons/change_assignments.svg') }}" alt="icon" class="image-style">Change Assignments</a>
+            <a href="{{url_for('assignments_dashboard')}}"
+            class="sidebar-link {% if request.endpoint == 'assignments_dashboard' %}active{% endif %}">
+            <img src="{{ url_for('static', filename='icons/assignments_dashboard.svg') }}" alt="icon" class="image-style">Assignments</a>
+            <a href="{{url_for('employee_client_assignments')}}"
+            class="sidebar-link {% if request.endpoint == 'employee_client_assignments' %}active{% endif %}">
+            <img src="{{ url_for('static', filename='icons/client_assignments.svg') }}" alt="icon" class="image-style">Client Assignments</a>
+            <a href="{{ url_for('approved_leaves') }}"
+            class="sidebar-link {% if request.endpoint == 'approved_leaves' %}active{% endif %}">
+            <img src="{{ url_for('static', filename='icons/approved_leaves.svg') }}" alt="icon" class="image-style">Approved Leaves</a>
+            <a href="{{url_for('set_approved_hours')}}"
+            class="sidebar-link {% if request.endpoint == 'set_approved_hours' %}active{% endif %}">
+            <img src="{{ url_for('static', filename='icons/folder-clock.svg') }}" alt="icon" class="image-style">Approved Hours</a>
+            <a href="{{ url_for('manage_holidays') }}"
+            class="sidebar-link {% if request.endpoint == 'manage_holidays' %}active{% endif %}">
+            <span class="sidebar-icon"> 
+            <img src="{{ url_for('static', filename='icons/Holidays.svg') }}" alt="icon" class="image-style">Holidays</a></span>
+          
+            {% endif %}

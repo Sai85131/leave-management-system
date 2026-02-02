@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  .dots-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: #fff;
+    min-width: 160px;
+    box-shadow: 0px 4px 8px rgba(0,0,0,0.2);
+    border-radius: 6px;
+    z-index: 1;
+  }
+  .dropdown-content button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  .dropdown-content button:hover {
+    background-color: #f1f1f1;
+  }
+  .dropdown:hover .dropdown-content {
+    display: block;
+  }
+</style>
+
+{% if locked %}
+<div class="alert alert-warning">
+  Finalized hours for {{ month_str }} are locked. You cannot edit them anymore.
+</div>
+{% endif %}
+
+<div class="container">
+  <h2 class="mt-4 mb-4">Set Approved Working Hours – {{ current_month }}</h2>
+
+  <!-- Filter & Month Form -->
+  <form method="get" class="form-inline mb-3">
+    <label>Month:</label>
+    <input type="month" name="month" value="{{ month_date.strftime('%Y-%m') }}" class="form-control" onchange="this.form.submit()">
+
+    <label style="margin-left: 15px;">Filter:</label>
+    <select name="filter" class="form-control" onchange="this.form.submit()">
+      <option value="all" {% if filter_mode == 'all' %}selected{% endif %}>All</option>
+      <option value="manual" {% if filter_mode == 'manual' %}selected{% endif %}>Manually Approved</option>
+      <option value="auto" {% if filter_mode == 'auto' %}selected{% endif %}>Auto Approved</option>
+    </select>
+  </form>
+
+  <form method="post">
+    <input type="text" id="employeeSearch" class="form-control mb-3" placeholder="Search Employee Name..." onkeyup="filterEmployeeRows()">
+
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Client(s)</th>
+          <th>Project(s)</th>
+          <th>Calculated Hours</th>
+          <th>Finalized (Editable)</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        <tr>
+          <td>{{ emp.name }}</td>
+
+          <!-- Clients -->
+          <td>
+            {% if emp.clients|length > 1 %}
+              <select class="form-control" name="client_{{ emp.id }}">
+                {% for client in emp.clients %}
+                  {# Find selected client (works if selected_clients is list or dict) #}
+                  {% set selected_client = (
+                        selected_clients 
+                        | selectattr("employee_id", "equalto", emp.id) 
+                        | map(attribute="client") 
+                        | list 
+                      ) %}
+                  <option value="{{ client }}" 
+                          {% if selected_client and client == selected_client[0] %}selected{% endif %}>
+                    {{ client }}
+                  </option>
+                {% endfor %}
+              </select>
+            {% elif emp.clients|length == 1 %}
+              <input type="hidden" name="client_{{ emp.id }}" value="{{ emp.clients[0] }}">
+              <span>{{ emp.clients[0] }}</span>
+            {% else %}
+              <span class="text-muted">No client assigned</span>
+            {% endif %}
+          </td>
+
+          <!-- Projects -->
+          <td>
+            {% if emp.projects|length > 1 %}
+              <select class="form-control" name="project_{{ emp.id }}">
+                {% for project in emp.projects %}
+                  {% set selected_project = (
+                        selected_projects 
+                        | selectattr("employee_id", "equalto", emp.id) 
+                        | map(attribute="project") 
+                        | list 
+                      ) %}
+                  <option value="{{ project }}" 
+                          {% if selected_project and project == selected_project[0] %}selected{% endif %}>
+                    {{ project }}
+                  </option>
+                {% endfor %}
+              </select>
+            {% elif emp.projects|length == 1 %}
+              <input type="hidden" name="project_{{ emp.id }}" value="{{ emp.projects[0] }}">
+              <span>{{ emp.projects[0] }}</span>
+            {% else %}
+              <span class="text-muted">No project assigned</span>
+            {% endif %}
+          </td>
+
+          <!-- Calculated Hours -->
+          <td>
+            {% set emp_hours = (
+                  calculated_hours 
+                  | selectattr("employee_id", "equalto", emp.id) 
+                  | map(attribute="hours") 
+                  | list 
+                ) %}
+            {{ emp_hours[0] if emp_hours else 0 }}
+          </td>
+
+          <!-- Finalized Hours -->
+          <td>
+            {% set final_hours = (
+                  finalized_hours 
+                  | selectattr("employee_id", "equalto", emp.id) 
+                  | map(attribute="hours") 
+                  | list 
+                ) %}
+            {% if current_user.role == 'R_Manager' and not locked %}
+              <input type="number" step="0.5" min="0" name="finalized_{{ emp.id }}"
+                     value="{{ final_hours[0] if final_hours else '' }}" class="form-control">
+            {% else %}
+              {{ final_hours[0] if final_hours else (emp_hours[0] if emp_hours else 0) }}
+            {% endif %}
+          </td>
+
+          <!-- Actions -->
+          <td>
+            <div class="dropdown">
+              <button class="dots-btn" type="button">⋮</button>
+              <div class="dropdown-content">
+                <a class="dropdown-item" href="{{ url_for('view_details', employee_id=emp.id) }}?month={{ month_date.strftime('%Y-%m') }}">
+                  View Details
+                </a>
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if current_user.role == 'R_Manager' and not locked %}
+      <button type="submit" class="btn btn-primary">Save Approved Hours</button>
+    {% endif %}
+  </form>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function filterEmployeeRows() {
+    const searchInput = document.getElementById('employeeSearch').value.toLowerCase();
+    const rows = document.querySelectorAll('table tbody tr');
+    rows.forEach(row => {
+      const name = row.querySelector('td').textContent.toLowerCase();
+      row.style.display = name.includes(searchInput) ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}
+ 

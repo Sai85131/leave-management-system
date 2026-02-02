@@ -1,0 +1,258 @@
+{% extends "base.html"%}
+{%block title%} Approved Leaves {% endblock %}
+ 
+{% block extra_head %}
+    <title>Approved Leaves</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.0/font/bootstrap-icons.css">
+    <!-- SweetAlert CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <style>
+        body {
+            background-color: #eef2f7;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+ 
+        .container {
+            margin-top: 40px;
+            max-width: 1200px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+ 
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+ 
+        .header h1 {
+            color: #091544;
+            font-weight: bold;
+            font-size: 28px;
+        }
+ 
+        .table-container {
+            overflow-x: auto;
+        }
+ 
+        .table {
+            background-color: #f2f2f2(0, 0, 0);
+            border-radius: 5px;
+            margin-top: 20px;
+            overflow: hidden;
+            text-align: center;
+        }
+ 
+        th {
+            background-color: #091544;
+            color: rgb(0, 0, 0);
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+ 
+        td, th {
+            padding: 12px;
+            vertical-align: middle;
+        }
+ 
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+ 
+        tr:hover {
+            background-color: #eaf4ff;
+        }
+ 
+        .btn-back {
+            display: inline-block;
+            margin-top: 20px;
+            background-color: #091544;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+ 
+        .btn-back:hover {
+            background-color:orange;
+        }
+ 
+        .no-data {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 16px;
+            font-style: italic;
+        }
+ 
+        /* Style for the three-dot dropdown button */
+        .btn-dots {
+            border: none;
+            background: transparent;
+            color: #6c757d;
+            padding: 0;
+            font-size: 1.1rem;
+        }
+       
+        .btn-dots:hover {
+            color: #091544;
+        }
+       
+        /* Compact dropdown menu */
+        .dropdown-menu {
+            min-width: 100px;
+            padding: 0;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+       
+        .dropdown-item {
+            padding: 2px 6px;
+            font: size 0.90em;
+           box-shadow: 0 2px 8px
+        }
+       
+        .dropdown-item.cancel-leave {
+            color: #000;
+            text-align: center;
+        }
+       
+        .dropdown-item.cancel-leave:hover {
+            background-color: hsl(214, 91%, 38%);
+            color: oklab(92.455% -0.00465 -0.00716) ;
+        }
+    </style>
+{% endblock %}
+ 
+{%block content%}
+    <div class="container">
+        <div class="header">
+            <h1>Approved Leave Records</h1>
+        </div>
+ 
+        <!-- Filter Form -->
+        <form method="GET" action="{{ url_for('approved_leaves') }}" class="mb-4">
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="month">Month:</label>
+                    <select name="month" id="month" class="form-control">
+                        <option value="">All</option>
+                        <option value="1" {% if request.args.get('month') == '1' %}selected{% endif %}>January</option>
+                        <option value="2" {% if request.args.get('month') == '2' %}selected{% endif %}>February</option>
+                        <option value="3" {% if request.args.get('month') == '3' %}selected{% endif %}>March</option>
+                        <option value="4" {% if request.args.get('month') == '4' %}selected{% endif %}>April</option>
+                        <option value="5" {% if request.args.get('month') == '5' %}selected{% endif %}>May</option>
+                        <option value="6" {% if request.args.get('month') == '6' %}selected{% endif %}>June</option>
+                        <option value="7" {% if request.args.get('month') == '7' %}selected{% endif %}>July</option>
+                        <option value="8" {% if request.args.get('month') == '8' %}selected{% endif %}>August</option>
+                        <option value="9" {% if request.args.get('month') == '9' %}selected{% endif %}>September</option>
+                        <option value="10" {% if request.args.get('month') == '10' %}selected{% endif %}>October</option>
+                        <option value="11" {% if request.args.get('month') == '11' %}selected{% endif %}>November</option>
+                        <option value="12" {% if request.args.get('month') == '12' %}selected{% endif %}>December</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="year">Year:</label>
+                    <input type="number" name="year" id="year" class="form-control" placeholder="e.g., 2023" value="{{ request.args.get('year') }}">
+                </div>
+                <div class="col-md-4 align-self-end">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </div>
+            </div>
+        </form>
+ 
+        <!-- Display relevant flashed messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert alert-info">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+ 
+        <div class="table-container">
+            {% if approved_leaves %}
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Leave Type</th>
+                        <th>Leave Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leave in approved_leaves %}
+                    <tr>
+                        <td>{{ leave.employee.name }}</td>
+                        <td>{{ leave.start_date.strftime('%d-%m-%Y') }}</td>
+                        <td>{{ leave.end_date.strftime('%d-%m-%Y') }}</td>
+                        <td>
+                            {% if leave.leave_type.lower() == 'half day leave' %}
+                                Half Day Leave
+                            {% else %}
+                                Full Day Leave
+                            {% endif %}
+                        </td>
+                        <td>{{ leave.status }}
+                        <td>
+                        {% if current_user.role in ['HR', 'R_Manager'] %}
+                        <div class="dropdown">
+                            <button class="btn-dots" type="button" id="dropdownMenuButton{{ leave.id }}" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton{{ leave.id }}">
+                                <li><a class="dropdown-item cancel-leave" href="#" onclick="confirmCancel('{{ leave.id }}')">Cancel</a></li>
+                            </ul>
+                            <form id="cancelForm{{ leave.id }}" method="POST" action="{{ url_for('cancel_leave', leave_id=leave.id) }}" style="display: none;"></form>
+                        </div>
+                        {% else %}
+                        <span>-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="no-data">No approved leaves to display.</p>
+            {% endif %}
+        </div>
+ 
+        {% if current_user.role == 'HR' or current_user.role == 'R_Manager' %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        {% endif %}
+    </div>
+{% endblock %}
+ 
+{% block extra_scripts%}
+ <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function confirmCancel(leaveId) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to cancel this approved leave?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, cancel it!',
+                cancelButtonText: 'No, keep it'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('cancelForm' + leaveId).submit();
+                }
+            });
+        }
+    </script>
+{% endblock %}

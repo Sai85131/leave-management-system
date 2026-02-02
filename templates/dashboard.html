@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+ 
+{% block title %}Dashboard{% endblock %}
+ 
+{% block content %}
+  <div class="dashboard-header"
+       style="display: flex;
+              justify-content: space-between;
+              align-items: center;
+              position: relative;">
+             
+    <h1 style="margin-right: 16px;">
+      Welcome To AARAM,<br> {{ user.name }}!
+    </h1>
+ 
+    <!-- Info Icon Button -->
+    <div style="position: relative;">
+      <button onclick="toggleUpdates()"
+              class="info-icon"
+              style="background: none;
+                     border: none;
+                     cursor: pointer;
+                     outline: none;
+                     padding: 0;
+                     margin-right: 10px;">
+        <!-- SVG Info Icon -->
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="32" height="32"
+             viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round"
+             stroke-linejoin="round" class="feather feather-info">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="8"></line>
+        </svg>
+      </button>
+ 
+      <!-- Updates Modal (next to icon) -->
+      <div id="updatesModal"
+           style="display: none;
+                  position: absolute;
+                  top: 40px;
+                  right: 0;
+                  background: white;
+                  padding: 15px;
+                  border: 1px solid #ccc;
+                  border-radius: 8px;
+                  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+                  width: 250px;
+                  z-index: 100;">
+        <div style="display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 10px;">
+          <h4 style="margin: 0; font-size: 16px;">Recent Updates</h4>
+          <button onclick="hideUpdates()"
+                  style="background: none;
+                         border: none;
+                         cursor: pointer;
+                         font-size: 1.2em;">✕</button>
+        </div>
+        <ul style="padding-left: 20px; margin: 0;">
+          <li>Maragani Sai</li>
+          <li>Improved security features</li>
+          <li>Performance enhancements</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+ 
+  <script>
+    function toggleUpdates() {
+      const modal = document.getElementById('updatesModal');
+      modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+    }
+ 
+    function hideUpdates() {
+      document.getElementById('updatesModal').style.display = 'none';
+    }
+ 
+    // Optional: Close if click outside
+    document.addEventListener('click', function (event) {
+      const modal = document.getElementById('updatesModal');
+      const icon = document.querySelector('.info-icon');
+      if (!modal.contains(event.target) && !icon.contains(event.target)) {
+        modal.style.display = 'none';
+      }
+    });
+  </script>
+ 
+  <style>
+    .info-icon svg {
+      transition: opacity 0.2s ease;
+      color: #1f2937;
+    }
+ 
+    .info-icon:hover svg {
+      opacity: 0.7;
+    }
+ 
+    #updatesModal li {
+      margin-bottom: 6px;
+    }
+  </style>
+{% endblock %}
+ 

@@ -1,0 +1,224 @@
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f9f9f9;
+}
+
+.main-header {
+    width: 100%;
+    height: 60px;
+    background-color: #FDFDFD;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-left h1 {
+    font-size: 20px;
+    margin: 0;
+    margin-left: 50px;
+}
+
+.Username {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+}
+
+.User-icon {
+    height: 24px;
+    width: auto;
+    object-fit: contain;
+    flex-shrink: 0;
+    background-repeat: no-repeat;
+    background-size: contain;
+    display: inline-block;
+
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 50%;
+    justify-content: flex-end;
+  }
+
+
+.logo {
+    height: 40px;
+    width: auto;
+    background-repeat: no-repeat;
+    background-size: contain;
+    display: inline-block;
+}
+
+.logout-button {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    font-size: small;
+    padding: 5px 10px;
+    margin-top: 3px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+.main-container {
+    display: flex;
+    margin-top: 60px;
+    height: calc(100vh - 60px);
+}
+
+.sidebar {
+    width: 235px;
+    background-color: #FAFAFA;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    padding: 20px 10px;
+    overflow-y: auto;
+    max-height: calc(100vh - 60px);
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 18px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 10px 15px;
+    margin: 5px 0;
+    color: #000;
+    border-radius: 6px;
+    transition: background 0.3s;
+    text-decoration: none; 
+}
+
+.sidebar a:hover {
+    background-color: #ffffff;
+    text-decoration: none; 
+}
+
+.sidebar-link {
+    position: relative;
+    padding: 10px 15px;
+    margin: 5px 0;
+    gap: 10px;
+    color: #000;
+    border-radius: 6px;
+    transition: background 0.3s;
+    text-decoration: none; 
+}
+
+.image-style{
+    width: 25px;
+    padding-right: 5px;
+    padding-bottom: 3px;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background-color: #fffefe;
+    font-weight: 600;
+    text-decoration: none; 
+    color: #f97316;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.sidebar-link::before {
+    content: "";
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    transform: translateY(-50%) scaleY(0);
+    height: 60%;
+    width: 4px;
+    background-color: #f97316;
+    border-radius: 2px;
+    transition: transform 0.4s ease;
+}
+
+.sidebar-link.active::before,
+.sidebar-link:hover::before {
+    transform: translateY(-50%) scaleY(1);
+}
+
+
+.content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* LOADING OVERLAY */
+.loading-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+}
+
+.spinner {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #0024ee;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.image-style {
+    width: 22px;
+    height: 22px;
+    background-repeat: no-repeat;
+    background-size: contain;
+    display: inline-block;
+}

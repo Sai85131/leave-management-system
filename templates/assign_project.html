@@ -1,0 +1,19 @@
+<form method="POST">
+    <label for="employee_id">Select Employee:</label>
+    <select name="employee_id" required>
+        {% for employee in employees %}
+        <option value="{{ employee.id }}">{{ employee.name }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="project_id">Select Project:</label>
+    <select name="project_id">
+        {% for project in projects %}
+            <option value="{{ project.id }}">
+                {{ project.name }} (Client: {{ project.parent_client.name }})
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Assign</button>
+</form>

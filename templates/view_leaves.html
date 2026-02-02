@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+ 
+{% block title %}All Leave Requests{% endblock %}
+ 
+{% block extra_head %}
+<style>
+    .content {
+        flex: 1;
+        padding: 40px;
+        overflow-y: auto;
+    }
+ 
+    .content h1 {
+        font-size: 28px;
+        color: #333;
+        margin-bottom: 20px;
+    }
+ 
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #fff;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        overflow: hidden;
+        margin-top: 20px;
+    }
+ 
+    th, td {
+        padding: 12px;
+        font-size: 15px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+ 
+    th {
+        background-color: #f3f4f6;
+        color: #000000;
+        font-weight: 600;
+    }
+ 
+    tr:hover {
+        background-color: #f9f9f9;
+    }
+ 
+    .dropdown {
+        position: relative;
+        display: inline-block;
+    }
+   
+    .button {
+        padding: 8px 12px;
+        font-size: 14px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        color: #fff;
+        margin-right: 8px;
+    }
+ 
+    .button-approve {
+        background-color: #f3f4f6;
+        color: #000000;
+    }
+ 
+    .button-approve:hover {
+    color: #fff;
+        background-color: #ca510b;
+    }
+ 
+    .button-reject {
+        background-color: #d3d3d3;
+        color: #000000;
+    }
+ 
+    .button-reject:hover {
+        background-color: #a0caf5;
+    }
+ 
+ 
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        right: 0;
+        background-color: #fff;
+        min-width: 140px;
+        box-shadow: 0px 4px 6px rgba(0,0,0,0.1);
+        z-index: 1;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+ 
+    .dropdown-content button {
+        background: none;
+        border: none;
+        color: #000;
+        padding: 10px;
+        width: 100%;
+        text-align: left;
+        font-size: 14px;
+        cursor: pointer;
+    }
+ 
+    .dropdown-content button:hover {
+        background-color: #f1f1f1;
+    }
+ 
+    .dots-btn {
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+    }
+ 
+    .dropdown:hover .dropdown-content {
+        display: block;
+    }
+ 
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+    }
+ 
+    .modal-content {
+        background-color: #fff;
+        padding: 20px;
+        width: 90%;
+        max-width: 500px;
+        border-radius: 8px;
+        position: relative;
+    }
+ 
+    .modal .close {
+        position: absolute;
+        top: 10px; right: 15px;
+        font-size: 24px;
+        color: #333;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+ 
+{% block content %}
+<h1>All Leave Requests</h1>
+ 
+{% if leaves %}
+<table>
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Clients</th>
+            <th>Leave Type</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for leave in leaves %}
+        <tr>
+            <td>{{ leave.employee.name }}</td>
+            <td>{{ leave.client }}</td>
+            <td>{{ leave.leave_type }}</td>
+            <td>{{ leave.start_date.strftime('%d/%m/%Y') }}</td>
+            <td>{{ leave.end_date.strftime('%d/%m/%Y') }}</td>
+            <td>{{ leave.status }}</td>
+            <td>
+                {% if leave.status == 'Pending' %}
+                    <button class="button button-approve" onclick="approveLeave('{{ url_for('approve_leave', leave_id=leave.id) }}')">Approve</button>
+                    <button class="button button-reject" onclick="rejectLeave('{{ url_for('reject_leave', leave_id=leave.id) }}')">Reject</button>
+                {% endif %}
+                <div class="dropdown">
+                    <button class="dots-btn">⋮</button>
+                    <div class="dropdown-content">
+                        <button onclick="showReason(`{{ leave.reason|escape }}`)">View Reason</button>
+                        <button onclick="cancelLeave('{{ url_for('cancel_leave', leave_id=leave.id) }}')">Cancel Leave</button>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No leave requests found.</p>
+{% endif %}
+ 
+<!-- View Reason Modal -->
+<div id="reasonModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2>Leave Reason</h2>
+        <p id="leaveReason"></p>
+    </div>
+</div>
+{% endblock %}
+ 
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function showReason(reason) {
+        document.getElementById("leaveReason").innerText = reason;
+        document.getElementById("reasonModal").style.display = "flex";
+    }
+ 
+    function closeModal() {
+        document.getElementById("reasonModal").style.display = "none";
+    }
+ 
+    window.onclick = function(event) {
+        if (event.target.id === "reasonModal") {
+            closeModal();
+        }
+    }
+ 
+    function approveLeave(approveUrl) {
+        Swal.fire({
+            title: "Approve Leave?",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonColor: "#28a745",
+            cancelButtonColor: "#ccc",
+            confirmButtonText: "Yes, approve"
+        }).then(result => {
+            if (result.isConfirmed) {
+                let form = document.createElement("form");
+                form.method = "POST";
+                form.action = approveUrl;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+ 
+    function rejectLeave(rejectUrl) {
+        Swal.fire({
+            title: "Reject Leave",
+            input: "text",
+            inputPlaceholder: "Enter rejection reason...",
+            inputValidator: value => {
+                if (!value) return "You must provide a reason!";
+            },
+            showCancelButton: true,
+            confirmButtonColor: "#dc3545",
+            cancelButtonColor: "#ccc",
+            confirmButtonText: "Reject"
+        }).then(result => {
+            if (result.isConfirmed) {
+                let form = document.createElement("form");
+                form.method = "POST";
+                form.action = rejectUrl;
+ 
+                let input = document.createElement("input");
+                input.type = "hidden";
+                input.name = "rejection_reason";
+                input.value = result.value;
+ 
+                form.appendChild(input);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+ 
+    function cancelLeave(cancelUrl) {
+        Swal.fire({
+            title: "Cancel Leave?",
+            text: "This will cancel the leave request.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#f44336",
+            cancelButtonColor: "#aaa",
+            confirmButtonText: "Yes, cancel"
+        }).then(result => {
+            if (result.isConfirmed) {
+                const form = document.createElement("form");
+                form.method = "POST";
+                form.action = cancelUrl;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+</script>
+{% endblock %}

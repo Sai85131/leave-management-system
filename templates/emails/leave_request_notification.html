@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>New Leave Request</title>
+</head>
+<body>
+    <h3>Dear {{ manager.name }},</h3>
+    <p>A new leave request has been submitted by {{ employee.name }}.</p>
+    <p><strong>Leave Details:</strong></p>
+    <ul>
+        <li>Leave Type: {{ leave_request.leave_type }}</li>
+        <li>Start Date: {{ leave_request.start_date.strftime('%d/%m/%Y') }}</li>
+        <li>End Date: {{ leave_request.end_date.strftime('%d/%m/%Y') }}</li>
+        <li>Reason: {{ leave_request.reason }}</li>
+    </ul>
+    <p>Please log in to your dashboard at http://aaram.adroitent.com:8000/ to review and take action.</p>
+    <p>Regards,<br>Leave Management System</p>
+</body>
+</html>

@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Manager - View Timesheets{% endblock %}
+ 
+{% block extra_head %}
+<style>
+    .content {
+        flex: 1;
+        padding: 40px;
+        overflow-y: auto;
+    }
+ 
+    h1 {
+        font-size: 32px;
+        margin-bottom: 30px;
+        color: #091544;
+    }
+ 
+    .search-form {
+        max-width: 400px;
+        margin: 0 auto 20px auto;
+        display: flex;
+        gap: 10px;
+    }
+ 
+    .search-bar {
+        flex: 1;
+        padding: 10px;
+        font-size: 16px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+ 
+    .search-button {
+        padding: 10px 15px;
+        font-size: 16px;
+        border: none;
+        border-radius: 5px;
+        background-color: #007bff;
+        color: white;
+        cursor: pointer;
+    }
+ 
+    .employee-grid {
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+        margin-top: 20px;
+    }
+ 
+    .employee-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 20px;
+        margin-bottom: 15px;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+ 
+    .employee-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+    }
+ 
+    .employee-item h2 {
+        font-size: 18px;
+        color: #333;
+        margin-right: 10px;
+    }
+ 
+    .employee-item p {
+        font-size: 15px;
+        color: #777;
+        margin-right: 10px;
+    }
+ 
+    .employee-item a {
+        text-decoration: none;
+        color: #007bff;
+        font-weight: bold;
+        font-size: 15px;
+    }
+ 
+    .employee-item a:hover {
+        text-decoration: underline;
+    }
+ 
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 30px;
+        gap: 10px;
+    }
+ 
+    .page-link {
+        padding: 10px 15px;
+        background-color: #007bff;
+        color: white;
+        border-radius: 5px;
+        text-decoration: none;
+        transition: background-color 0.3s ease;
+    }
+ 
+    .page-link:hover {
+        background-color: #0056b3;
+        color: white;
+    }
+ 
+    .current-page {
+        font-size: 16px;
+        font-weight: bold;
+        color: #333;
+    }
+ 
+    .badge {
+        font-size: 12px;
+        background-color: #0056b3;;
+        padding: 3px 8px;
+        border-radius: 6px;
+        margin-left: 6px;
+    }
+ 
+</style>
+{% endblock %}
+ 
+{% block content %}
+<h1>View Timesheets</h1>
+ 
+<form method="get" action="{{ url_for('manager_timesheets') }}" class="search-form">
+    <input type="text" name="search" class="search-bar" placeholder="Search for employee..." value="{{ search_query }}">
+    <button type="submit" class="search-button">Search</button>
+</form>
+ 
+<div class="employee-grid">
+    {% for employee in employees|sort(attribute='name') %}
+    <div class="employee-item">
+        <div>
+            <h2>
+                {{ employee.name }}
+                {% if employee.id == current_user.id %}
+                <span class="badge">My Timesheet</span>
+                {% endif %}
+            </h2>
+            <p>{{ employee.email }}</p>
+        </div>
+        <a href="{{ url_for('view_employee_timesheets', employee_id=employee.id) }}">View Timesheets</a>
+    </div>
+    {% endfor %}
+</div>
+ 
+<div class="pagination">
+    {% if pagination.has_prev %}
+    <a href="{{ url_for('manager_timesheets', page=pagination.prev_num, search=search_query) }}" class="page-link">Previous</a>
+    {% endif %}
+ 
+    <span class="current-page">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+ 
+    {% if pagination.has_next %}
+    <a href="{{ url_for('manager_timesheets', page=pagination.next_num, search=search_query) }}" class="page-link">Next</a>
+    {% endif %}
+</div>
+{% endblock %}

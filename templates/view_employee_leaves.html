@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+ 
+{% block title %}My Leaves{% endblock %}
+ 
+{% block extra_head %}
+  <style>
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+ 
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+    }
+ 
+    th {
+      background-color: #f3f4f6;
+      padding: 12px;
+      font-size: 14px;
+      text-align: left;
+      color: #374151;
+    }
+ 
+    td {
+      padding: 14px 12px;
+      font-size: 15px;
+      color: #374151;
+      border-bottom: 1px solid #f1f1f1;
+      vertical-align: middle;
+    }
+   
+    tr:hover {
+      background-color: hsl(210, 20%, 98%);
+    }
+ 
+    .action-menu {
+      position: relative;
+      display: inline-block;
+    }
+ 
+    .action-button {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px;
+    }
+ 
+    .action-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 24px;
+      background-color: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      min-width: 180px;
+      z-index: 1000;
+    }
+ 
+    .action-dropdown a {
+      display: block;
+      padding: 10px 14px;
+      text-decoration: none;
+      color: #374151;
+      font-size: 14px;
+    }
+ 
+    .action-dropdown a:hover {
+      background-color: #8ab0fd;
+      color: #f1f1f1;
+    }
+ 
+    .action-menu.show .action-dropdown {
+      display: block;
+    }
+ 
+    .modal-body {
+      font-size: 15px;
+      color: #374151;
+    }
+  </style>
+{% endblock %}
+ 
+{% block content %}
+  <div class="content">
+ 
+      <h1>My Leave Requests</h1>
+ 
+      {% if leaves %}
+      <table>
+        <thead>
+          <tr>
+            <th>Leave Type</th>
+            <th>clients</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for leave in leaves %}
+          <tr>
+            <td>{{ leave.leave_type }}</td>
+            <td>{{ leave.client}}</td>
+            <td>{{ leave.start_date.strftime('%d/%m/%Y') }}</td>
+            <td>{{ leave.end_date.strftime('%d/%m/%Y') }}</td>
+            <td>
+              {% if leave.status == 'Approved' %}
+                <span>Approved</span>
+              {% elif leave.status == 'Rejected' %}
+                <span>Rejected</span>
+              {% else %}
+                {{ leave.status }}
+              {% endif %}
+            </td>
+            <td>
+              <div class="action-menu">
+                <button class="action-button" onclick="toggleDropdown(this)">&#8942;</button>
+                <div class="action-dropdown">
+                  {% if leave.reason %}
+                    <a href="#" data-toggle="modal" data-target="#employeeReasonModal{{ leave.id }}">View Leave Reason</a>
+                  {% endif %}
+                  {% if leave.status == 'Rejected' %}
+                    <a href="#" data-toggle="modal" data-target="#rejectionReasonModal{{ leave.id }}">View Rejection Reason</a>
+                  {% endif %}
+                  {% if leave.status in ['Pending', 'Approved'] %}
+                    <a href="#" data-toggle="modal" data-target="#cancelLeaveModal{{ leave.id }}">Cancel Leave</a>
+                  {% endif %}
+ 
+                    </div>
+                </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+ 
+      <!-- MODALS outside table -->
+      {% for leave in leaves %}
+        {% if leave.reason %}
+        <div class="modal fade" id="employeeReasonModal{{ leave.id }}" tabindex="-1" role="dialog" aria-labelledby="employeeReasonModalLabel{{ leave.id }}" aria-hidden="true">
+          <div class="modal-dialog" role="document">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="employeeReasonModalLabel{{ leave.id }}">Leave Reason</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body">
+                {{ leave.reason }}
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}    
+          {% if leave.cancel %}
+        <div class="modal fade" id="employeeReasonModal{{ leave.id }}" tabindex="-1" role="dialog" aria-labelledby="employeeReasonModalLabel{{ leave.id }}" aria-hidden="true">
+          <div class="modal-dialog" role="document">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="employeeReasonModalLabel{{ leave.id }}">Your leave request submitted</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body">
+                {{ leave.reason }}
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+        {% if leave.status == 'Rejected' %}
+        <div class="modal fade" id="rejectionReasonModal{{ leave.id }}" tabindex="-1" role="dialog" aria-labelledby="rejectionReasonModalLabel{{ leave.id }}" aria-hidden="true">
+          <div class="modal-dialog" role="document">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="rejectionReasonModalLabel{{ leave.id }}">Rejection Reason</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body">
+                {{ leave.rejection_reason }}
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+          {% endfor %}
+      {% for leave in leaves %}
+  {% if leave.status in ['Pending', 'Approved'] %}
+  <div class="modal fade" id="cancelLeaveModal{{ leave.id }}" tabindex="-1" role="dialog" aria-labelledby="cancelLeaveModalLabel{{ leave.id }}" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="cancelLeaveModalLabel{{ leave.id }}">Cancel Leave Request</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to cancel this leave request?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">No, Keep It</button>
+          <form action="{{ url_for('cancel_leave', leave_id=leave.id) }}" method="POST">
+            <button type="submit" class="btn btn-danger">Yes, Cancel Leave</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+       
+ {% endfor %}
+     
+      {% else %}
+        <p>No leave requests found.</p>
+      {% endif %}
+  </div>
+{% endblock %}
+ 
+{% block extra_scripts %}
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+ 
+  <script>
+    function toggleDropdown(button) {
+      const menu = button.closest('.action-menu');
+      const isOpen = menu.classList.contains('show');
+      document.querySelectorAll('.action-menu').forEach(m => m.classList.remove('show'));
+      if (!isOpen) menu.classList.add('show');
+    }
+ 
+    // Close dropdowns if clicked outside
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.action-menu')) {
+        document.querySelectorAll('.action-menu').forEach(m => m.classList.remove('show'));
+      }
+    });
+ 
+    // Auto-close dropdown when opening modal
+    $(document).on('show.bs.modal', function () {
+      document.querySelectorAll('.action-menu').forEach(m => m.classList.remove('show'));
+    });
+  </script>
+{% endblock %}

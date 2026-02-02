@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Your Timesheet Has Been Rejected</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .footer { margin-top: 20px; font-size: 0.9em; color: #555; }
+    </style>
+</head>
+<body>
+    Dear {{ employee.name }},<br><br>
+    
+    We wanted to inform you that your submitted Timesheet has been <strong>Rejected</strong>.<br><br>
+    
+    <strong>Remarks:</strong><br>
+    {{ timesheet.manager_remarks }}<br><br>
+    
+    Please review the remarks and resubmit your timesheet at your earliest convenience.<br><br>
+    
+    Best Regards,<br>
+    Leave Management Team
+</body>
+</html>

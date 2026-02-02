@@ -1,0 +1,381 @@
+
+Styles
+/* Login */
+
+position: relative;
+width: 1440px;
+height: 1024px;
+
+background: #FFFFFF;
+
+
+/* 3914790 1 */
+
+position: absolute;
+width: 546px;
+height: 546px;
+left: 86px;
+top: -65px;
+
+
+
+/* image */
+
+position: absolute;
+width: 661px;
+height: 999px;
+left: 768px;
+top: 13px;
+
+background: #EBF2FF;
+border-radius: 15px;
+
+
+/* Rectangle 24 */
+
+position: absolute;
+width: 487px;
+height: 516px;
+left: 856px;
+top: 225px;
+
+background: #FFFFFF;
+/* Drop Shadow/300 */
+box-shadow: 0px 4px 4px -1px rgba(12, 12, 13, 0.1), 0px 4px 4px -1px rgba(12, 12, 13, 0.05);
+border-radius: 26px;
+
+
+/* Group 9 */
+
+position: absolute;
+width: 382px;
+height: 56px;
+left: 909px;
+top: 336px;
+
+
+
+/* Rectangle 22 */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 382px;
+height: 33px;
+left: 909px;
+top: 359px;
+
+background: #FFFFFF;
+border: 1px solid #B4B4B4;
+
+
+/* Email */
+
+position: absolute;
+width: 36px;
+height: 17px;
+left: 909px;
+top: 336px;
+
+font-family: 'Fira Sans';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 17px;
+/* identical to box height */
+
+color: #000000;
+
+
+
+/* Enter Email */
+
+position: absolute;
+width: 71px;
+height: 17px;
+left: 919px;
+top: 367px;
+
+font-family: 'Fira Sans';
+font-style: normal;
+font-weight: 275;
+font-size: 14px;
+line-height: 17px;
+/* identical to box height */
+
+color: #939393;
+
+
+
+/* Group 10 */
+
+position: absolute;
+width: 382px;
+height: 56px;
+left: 909px;
+top: 420px;
+
+
+
+/* Rectangle 22 */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 382px;
+height: 33px;
+left: 909px;
+top: 443px;
+
+background: #FFFFFF;
+border: 1px solid #B4B4B4;
+
+
+/* Password */
+
+position: absolute;
+width: 60px;
+height: 17px;
+left: 909px;
+top: 420px;
+
+font-family: 'Fira Sans';
+font-style: normal;
+font-weight: 400;
+font-size: 14px;
+line-height: 17px;
+/* identical to box height */
+
+color: #000000;
+
+
+
+/* Enter Password */
+
+position: absolute;
+width: 94px;
+height: 17px;
+left: 919px;
+top: 451px;
+
+font-family: 'Fira Sans';
+font-style: normal;
+font-weight: 275;
+font-size: 14px;
+line-height: 17px;
+/* identical to box height */
+
+color: #939393;
+
+
+
+/* [Adroitent Application for Requests and Approvals of Absence Management] */
+
+position: absolute;
+width: 362px;
+height: 38px;
+left: 203px;
+top: 361px;
+
+font-family: 'Fira Sans';
+font-style: normal;
+font-weight: 300;
+font-size: 16px;
+line-height: 19px;
+text-align: center;
+
+color: #000000;
+
+
+
+/* Welcome to AARAM */
+
+position: absolute;
+width: 344px;
+height: 48px;
+left: 206px;
+top: 311px;
+
+font-family: 'Fira Sans';
+font-style: normal;
+font-weight: 300;
+font-size: 40px;
+line-height: 48px;
+/* identical to box height */
+
+color: #000000;
+
+
+
+/* Login */
+
+position: absolute;
+width: 60px;
+height: 29px;
+left: 1069px;
+top: 254px;
+
+font-family: 'Fira Sans';
+font-style: normal;
+font-weight: 500;
+font-size: 24px;
+line-height: 29px;
+/* identical to box height */
+
+color: #000000;
+
+
+
+/* image 2 */
+
+position: absolute;
+width: 206px;
+height: 165px;
+left: 276px;
+top: 124px;
+
+background: url(image.png);
+
+
+/* Rectangle 25 */
+
+position: absolute;
+width: 382px;
+height: 38px;
+left: 909px;
+top: 547px;
+
+background: #EF6421;
+
+
+/* Login */
+
+position: absolute;
+width: 50px;
+height: 24px;
+left: 1074px;
+top: 553px;
+
+font-family: 'Fira Sans';
+font-style: normal;
+font-weight: 500;
+font-size: 20px;
+line-height: 24px;
+/* identical to box height */
+
+color: #FFFFFF;
+
+
+
+/* Group 11 */
+
+position: absolute;
+width: 104px;
+height: 14px;
+left: 910px;
+top: 506px;
+
+
+
+/* Rectangle 26 */
+
+box-sizing: border-box;
+
+position: absolute;
+width: 13px;
+height: 13px;
+left: 910px;
+top: 506px;
+
+background: #FFFFFF;
+border: 1px solid #A7A7A7;
+
+
+/* Remember me */
+
+position: absolute;
+width: 79px;
+height: 14px;
+left: 935px;
+top: 506px;
+
+font-family: 'Fira Sans';
+font-style: normal;
+font-weight: 300;
+font-size: 12px;
+line-height: 14px;
+
+color: #000000;
+
+
+
+/* Forgot Password? */
+
+position: absolute;
+width: 92px;
+height: 14px;
+left: 910px;
+top: 605px;
+
+font-family: 'Fira Sans';
+font-style: normal;
+font-weight: 300;
+font-size: 12px;
+line-height: 14px;
+text-decoration-line: underline;
+
+color: #000000;
+
+
+
+/* 3914790 2 */
+
+position: absolute;
+width: 548px;
+height: 548px;
+left: 104px;
+top: 451px;
+
+background: url(3914790.jpg);
+
+
+/* Eye */
+
+position: absolute;
+width: 16px;
+height: 12px;
+left: 1270px;
+top: 425px;
+
+
+
+/* Group */
+
+position: absolute;
+left: 4.17%;
+right: 4.17%;
+top: 5.56%;
+bottom: 5.56%;
+
+
+
+/* Vector */
+
+position: absolute;
+left: 4.17%;
+right: 4.17%;
+top: 5.56%;
+bottom: 5.56%;
+
+border: 2px solid #A4A4A4;
+
+
+/* Vector */
+
+position: absolute;
+left: 37.5%;
+right: 37.5%;
+top: 33.33%;
+bottom: 33.33%;
+
+border: 2px solid #A4A4A4;

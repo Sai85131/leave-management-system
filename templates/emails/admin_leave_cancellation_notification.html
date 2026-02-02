@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Leave Cancellation Notification</title>
+</head>
+<body>
+    <p>Dear {{ recipient.name }},</p>
+   
+    <p>This is to inform you that <strong>{{ employee.name }}</strong> has cancelled their approved leave request:</p>
+   
+    <ul>
+        <li><strong>Leave Dates:</strong> {{ leave_request.start_date }} to {{ leave_request.end_date }}</li>
+        <li><strong>Leave Type:</strong> {{ leave_request.leave_type }}</li>
+        <li><strong>Cancellation Time:</strong> {{ now.strftime('%d/%m/%Y %H:%M') }}</li>
+    </ul>
+   
+   <p>Please update your records accordingly.</p>
+   
+    <p>Regards,<br>Leave Management System</p>
+</body>
+</html>
+ 

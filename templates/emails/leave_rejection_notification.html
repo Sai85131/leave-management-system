@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Leave Request Rejected</title>
+</head>
+<body>
+    <p>Dear {{ employee.name }},</p>
+    <p>Your leave request (ID: {{ leave_request.id }}) has been <strong>rejected</strong>.</p>
+    <p><strong>Details:</strong></p>
+    <ul>
+        <li>Leave Type: {{ leave_request.leave_type }}</li>
+        <li>Start Date: {{ leave_request.start_date.strftime('%d/%m/%Y') }}</li>
+        <li>End Date: {{ leave_request.end_date.strftime('%d/%m/%Y') }}</li>
+        <li>Reason for Rejection: {{ leave_request.rejection_reason }}</li>
+    </ul>
+    <p>Please contact your manager for further details.</p>
+    <p>Best regards,</p>
+    <p><strong>Leave Management System</strong></p>
+</body>
+</html>

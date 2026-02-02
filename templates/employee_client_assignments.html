@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% block title %} Employee Information {% endblock %}
+{% block extra_head %}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{
+            overflow-y: hidden;
+        }
+        .content {
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 500;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-header h1 i {
+            color: #f97316;
+            font-size: 1.8rem;
+        }
+
+        .page-header p {
+            color: #6c757d;
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+
+        .search-section {
+            background: white;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .search-section:hover {
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-container {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #f97316;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 15px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+        }
+
+        .table-section {
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .assignments-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            table-layout: fixed;
+        }
+
+        .assignments-table th {
+            background-color: #f8f9fa;
+            color: #495057;
+            padding: 15px 20px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.85rem;
+            border-bottom: 2px solid #dee2e6;
+            white-space: nowrap;
+        }
+
+        .assignments-table th i {
+            margin-right: 6px;
+            color: #f97316;
+        }
+
+        .assignments-table td {
+            padding: 18px 20px;
+            border-bottom: 1px solid #f1f3f4;
+            vertical-align: top;
+            word-break: break-word;
+            transition: background-color 0.2s ease;
+        }
+
+        .assignments-table tbody tr:hover td {
+            background-color: #f8f9fa;
+        }
+
+        .assignments-table tbody tr:nth-child(even) td {
+            background-color: #fdfdfd;
+        }
+
+        .employee-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .employee-id {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .client-list {
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        .skills-text {
+            color: #495057;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .manager-list {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+            background-color: #fdfdfd;
+            border-top: 1px solid #f1f3f4;
+            transition: opacity 0.3s ease;
+        }
+
+        .no-results i {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: #dee2e6;
+            opacity: 0.8;
+        }
+
+        .no-results h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #495057;
+        }
+
+        .no-results p {
+            font-size: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 15px 10px;
+            }
+
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .search-section {
+                padding: 15px;
+            }
+
+            .assignments-table th,
+            .assignments-table td {
+                padding: 12px 15px;
+                font-size: 0.85rem;
+            }
+
+            .search-container {
+                max-width: 100%;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="content">
+    <div class="container">
+        <!-- Enhanced Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-users-cog"></i> Employee Information</h1>
+            <p>View employee details, skills, assigned clients, and reporting structure</p>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="searchInput" class="search-input" 
+                       placeholder="Search by employee name, client, or skills...">
+            </div>
+        </div>
+
+        <!-- Table Section -->
+        <div class="table-section">
+            <div class="table-wrapper">
+                <table class="assignments-table" id="assignmentsTable">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-user"></i> Employee</th>
+                            <th><i class="fas fa-tools"></i> Skills/Technology</th>
+                            <th><i class="fas fa-building"></i> Clients</th>
+                            <th><i class="fas fa-sitemap"></i> Reporting Manager</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        {% for employee in employees_data %}
+                        <tr class="employee-row" 
+                            data-employee-name="{{ employee.name.lower() }}"
+                            data-clients="{{ employee.clients|join(' ')|lower }}"
+                            data-skills="{{ employee.skills.lower() }}">
+                            <td>
+                                <div class="employee-name">{{ employee.name }}</div>
+                                <div class="employee-id">ID: {{ employee.employee_id }}</div>
+                            </td>
+                            <td>
+                                <div class="skills-text">{{ employee.skills }}</div>
+                            </td>
+                            <td>
+                                <div class="client-list">{{ employee.clients|join(', ') }}</div>
+                            </td>
+                            <td>
+                                <div class="manager-list">{{ employee.reporting_managers|join(', ') }}</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="no-results" id="noResults">
+                <i class="fas fa-search"></i>
+                <h3>No Employees Found</h3>
+                <p>Try adjusting your search criteria</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchInput').addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('.employee-row');
+        const noResults = document.getElementById('noResults');
+        const tableBody = document.getElementById('tableBody');
+        
+        rows.forEach(row => {
+            const employeeName = row.getAttribute('data-employee-name');
+            const clients = row.getAttribute('data-clients');
+            const skills = row.getAttribute('data-skills');
+            
+            if (employeeName.includes(searchTerm) || 
+                clients.includes(searchTerm) || 
+                skills.includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        const visibleRows = Array.from(rows).filter(row => row.style.display !== 'none').length;
+        
+        if (visibleRows === 0 && searchTerm !== '') {
+            noResults.style.transition = 'opacity 0.3s ease';
+            noResults.style.opacity = 0;
+            noResults.style.display = 'block';
+            setTimeout(() => { noResults.style.opacity = 1; }, 10);
+            tableBody.style.display = 'none';
+        } else {
+            noResults.style.display = 'none';
+            tableBody.style.display = '';
+        }
+    });
+</script>
+{% endblock %}
+
+{% block extra_scripts %}
+{% endblock %}

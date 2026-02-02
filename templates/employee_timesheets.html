@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+ 
+{% block title %}My Leaves{% endblock %}
+ 
+{% block extra_head %}
+ 
+<title>Your Timesheets</title>
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+ 
+<style>
+    .container {
+        margin-top: 10px;
+    }
+ 
+    .card {
+        margin-bottom: 20px;
+    }
+ 
+    .btn-custom {
+        background-color: #007bff;
+        color: white;
+    }
+ 
+    .btn-custom:hover {
+        background-color: #0056b3;
+    }
+ 
+    @keyframes fadeIn {
+        0% {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+ 
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+ 
+    @keyframes slideIn {
+        0% {
+            opacity: 0;
+            transform: translateX(-100%);
+        }
+ 
+        100% {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+ 
+    .fade-in-container {
+        animation: fadeIn 0.8s ease-in-out;
+    }
+ 
+    .background-animate {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(120deg, #ffffff, #ffffff);
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+        z-index: -1;
+        animation: backgroundSlide 10s infinite alternate ease-in-out;
+    }
+ 
+    @keyframes backgroundSlide {
+        0% {
+            background-position: 0% 50%;
+        }
+ 
+        100% {
+            background-position: 100% 50%;
+        }
+    }
+</style>
+{% endblock %}
+ 
+</head>
+{% block content %}
+<div class="background-animate"></div>
+<div class="container fade-in-container">
+    <div class="card">
+        <div class="card-body">
+            <h1 class="card-title text-center">Your Timesheets</h1>
+            <div class="text-center">
+                <!-- Available Backfill Options -->
+                {% if available_backfills %}
+                <div class="alert alert-warning" role="alert">
+                    <h4 class="alert-heading">Timesheet Resubmission Available</h4>
+                    <p>HR has enabled you to submit timesheets for the following months:</p>
+ 
+                    {% for backfill in available_backfills %}
+                    <div style="margin-bottom: 10px;">
+                        <strong>{{ datetime(backfill.year, backfill.month, 1).strftime('%B %Y') }}</strong>
+                        <a href="{{ url_for('fill_timesheet', backfill_month=backfill.month, backfill_year=backfill.year) }}"
+                            class="btn btn-warning btn-sm ml-3">
+                            Fill Timesheet
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+ 
+                {% if not has_current_month_timesheet or current_month_rejected %}
+                <a href="{{ url_for('fill_timesheet') }}" class="btn btn-custom">
+                    {% if current_month_rejected %}
+                    Refill Timesheet for {{ current_month }}
+                    {% elif timesheets_by_month.get(current_month) and
+                    timesheets_by_month[current_month][0].status == 'Draft' %}
+                    Fill Timesheet for {{ current_month }}
+                    {% else %}
+                    Fill Timesheet for {{ current_month }}
+                    {% endif %}
+                </a>
+                {% else %}
+                <p class="text-danger">
+                    You have already submitted a timesheet for {{ current_month }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Drafted Timesheets Section -->
+    <div class="card">
+        <div class="card-body">
+            <h2 class="card-title text-center">Drafted Timesheets</h2>
+            <ul class="list-group">
+                {% for month, timesheets in timesheets_by_month.items() %}
+                {% if timesheets[0].status == 'Draft' %}
+                <li class="list-group-item">
+                    <a href="{{ url_for('view_timesheet', month=month) }}">
+                        Draft Timesheet for {{ month }}
+                    </a>
+                </li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+ 
+    <!-- Submitted Timesheets Section -->
+    <div class="card">
+        <div class="card-body">
+            <h2 class="card-title text-center">Submitted Timesheets</h2>
+            <ul class="list-group">
+                {% for month, timesheets in timesheets_by_month.items() %}
+                {% if timesheets[0].status != 'Draft' %}
+                <li class="list-group-item">
+                    <a href="{{ url_for('view_timesheet', month=month) }}">
+                        Timesheet for {{ month }}
+                    </a>
+                </li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<!-- JS Dependencies -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+ 
+<!-- Flash Messages -->
+{% with messages = messages %}
+{% if messages %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        {% for category, message in messages %}
+        {% if category == "fill_timesheet_success" %}
+        Swal.fire({
+            icon: 'success',
+            title: 'Success!',
+            text: '{{ message }}',
+            confirmButtonColor: '#28a745'
+        });
+        {% elif category == "fill_timesheet_warning" %}
+        Swal.fire({
+            icon: 'warning',
+            title: 'Warning!',
+            text: '{{ message }}',
+            confirmButtonColor: '#ffc107'
+        });
+        {% elif category == "fill_timesheet_info" %}
+        Swal.fire({
+            icon: 'info',
+            title: 'Info',
+            text: '{{ message }}',
+            confirmButtonColor: '#17a2b8'
+        });
+        {% elif category == "fill_timesheet_danger" %}
+        Swal.fire({
+            icon: 'error',
+            title: 'Error!',
+            text: '{{ message }}',
+            confirmButtonColor: '#dc3545'
+        });
+        {% endif %}
+        {% endfor %}
+    });
+</script>
+{% endif %}
+{% endwith %}
+{% endblock %}

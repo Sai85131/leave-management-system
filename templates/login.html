@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+ 
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Login | AARAM</title>
+<link href="https://fonts.googleapis.com/css?family=Fira+Sans" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+ 
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>    
+<style>
+
+        body {
+
+            font-family: 'Fira Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fff;
+            overflow-y: auto;
+
+        }
+ 
+        .container {
+
+            display: flex;
+
+            min-height: 100vh;
+
+        }
+ 
+        .left-section {
+
+            flex: 1;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background-color: #ffffff;
+
+            padding: 2px;
+
+        }
+ 
+        .right-section {
+
+            flex: 1;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background-color: #ffffff;
+
+            padding: 2px;
+
+        }
+ 
+        .big-container {
+
+            width: 80%;
+
+            height: 100vh;
+
+            background-color: #EBF2FF;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 8px;
+
+        }
+ 
+        .login-container {
+
+            font-family: 'Fira Sans', sans-serif;
+
+            background-color: #ffffff;
+
+            border-radius: 8px;
+
+            padding: 2rem;
+
+            max-width: 300px;
+
+            width: 100%;
+
+            box-shadow: 0px 4px 4px -1px rgba(12, 12, 13, 0.1), 0px 4px 4px -1px rgba(12, 12, 13, 0.05);
+
+            border-radius: 26px;
+
+        }
+ 
+        .login-container h2 {
+
+            margin-left: 110px;
+
+        }
+ 
+        .logo {
+
+            max-width: 150px;
+
+            margin-bottom: 1px;
+
+        }
+ 
+        .sub-title {
+
+            font-family: 'Fira Sans', sans-serif;
+
+            margin-top: 0.5px;
+
+            margin-bottom: 1px;
+
+        }
+ 
+        .background-image {
+
+            max-width: 250px;
+
+            margin-top: 10px;
+
+        }
+ 
+        label {
+
+            display: block;
+
+            margin-top: 1rem;
+
+            margin-bottom: 0.25rem;
+
+        }
+ 
+        input {
+
+            width: 100%;
+
+            padding: 0.5rem;
+
+            box-sizing: border-box;
+
+        }
+ 
+        button {
+
+            font-family: 'Fira Sans', sans-serif;
+
+            margin-top: 10px;
+
+            cursor: pointer;
+
+            width: 300px;
+
+            padding: 12px;
+
+            color: #fff;
+
+            background-color: #EF6421;
+
+            border: none;
+
+            border-radius: 5px;
+
+        }
+ 
+        button:hover {
+
+            background-color: #ec5205;
+
+        }
+ 
+        .Aaram-highlight {
+
+            color: #EF6421;
+
+            animation: forwards;
+
+        }
+ 
+        .forgot-password a {
+
+            color: #000000;
+
+            text-decoration: underline;
+
+        }
+ 
+        .password-container {
+
+            position: relative;
+
+        }
+ 
+        .toggle-password {
+
+            position: absolute;
+
+            right: 15px;
+
+            top: 60%;
+
+            transform: translateY(-50%);
+
+            cursor: pointer;
+
+            font-size: 18px;
+
+            background: none;
+
+            border: none;
+
+            padding: 0;
+
+            margin: 0;
+
+            z-index: 2;
+
+        }
+ 
+        .toggle-password.slashed::after {
+
+            content: "";
+
+            position: absolute;
+
+            top: 50%;
+
+            left: 0;
+
+            width: 100%;
+
+            height: 2px;
+
+            background-color: #000;
+
+            transform: rotate(-45deg);
+
+            transform-origin: center;
+
+        }
+ 
+        .lottie-animation {
+
+            width: 100%;
+
+            max-width: 400px;
+
+            margin: 20px 0;
+
+}
+ 
+        label {
+
+            font-weight: 400;
+
+            font-size: 14px;
+
+            align-self: flex-start;
+
+            margin-left: 10px;
+
+        }
+ 
+        input[type="text"],
+
+        input[type="password"] {
+
+            width: 100%;
+
+            max-width: 382px;
+
+            height: 45px;
+
+            padding: 12px 35px 12px 12px;
+
+            border: 1px solid #B4B4B4;
+
+            border-radius: 5px;
+
+            font-size: 14px;
+
+        }
+
+ 
+        /* Hide browser's default password toggle */
+
+        input[type="password"]::-ms-reveal,
+
+        input[type="password"]::-webkit-reveal {
+
+            display: none;
+
+        }
+</style>
+</head>
+ 
+<body>
+<div class="container">
+<div class="left-section">
+<img src="static/icons/Adroitent_logo.png" alt="Logo" class="logo">
+<h1>Welcome to <span class="Aaram-highlight">AARAM</span></h1>
+<p class="sub-title">[Adroitent Application for Requests and Approvals of Absence Management]</p>
+ 
+           <div class="lottie-animation">
+<lottie-player
+
+                    src="https://assets5.lottiefiles.com/packages/lf20_fclga8fl.json"
+
+                    background="transparent"
+
+                    speed="1"
+
+                    style="width: 100%; height: auto;"
+
+                    loop
+
+                    autoplay
+></lottie-player>
+</div>
+ 
+        </div>
+<div class="right-section">
+<div class="big-container">
+<div class="login-container">
+<h2>Login</h2>
+<form action="/login" method="post">
+<div class="email-container">
+<label for="email">Email</label>
+<input type="text" id="email" name="email" placeholder="Enter Email" required>
+</div>
+ 
+                        <div class="password-container">
+<label for="password">Password</label>
+<input type="password" id="password" name="password" placeholder="Enter Password" required>
+<span class="toggle-password slashed" onclick="togglePassword()">👁</span>
+</div>
+<p class="forgot-password"><a href="{{ url_for('forgot_password') }}">Forgot Password?</a></p>
+<button type="submit">Login</button>
+</form>
+</div>
+</div>
+</div>
+</div>
+</body>
+<script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const messages = JSON.parse('{{ get_flashed_messages(with_categories=true) | tojson | safe }}');
+ 
+        if (messages.length > 0) {
+
+            messages.forEach(([category, text]) => {
+
+                if (category.includes('login_')) {
+
+                    Swal.fire({
+
+                        title: category.includes('success') ? 'Success' : 'Error',
+
+                        text: text || 'Something went wrong!',
+
+                        icon: category.includes('success') ? 'success' : 'error',
+
+                        confirmButtonText: 'OK',
+
+                        timer: 3000,
+
+                        timerProgressBar: true,
+
+                    });
+
+                }
+
+            });
+
+        }
+
+    });
+
+    function togglePassword() {
+
+        const passwordField = document.getElementById("password");
+
+        const toggleIcon = document.querySelector(".toggle-password");
+
+        if (passwordField.type === "password") {
+
+            passwordField.type = "text";
+
+            toggleIcon.classList.remove("slashed");
+
+        } else {
+
+            passwordField.type = "password";
+
+            toggleIcon.classList.add("slashed");
+
+        }
+
+    }
+</script>
+ 
+</html>
+ 

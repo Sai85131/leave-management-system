@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fill Timesheet for {{ current_month }}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f1f1f1;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            height: 100vh;
+            overflow: auto;
+        }
+
+        header {
+            background-color: #FAFAFA;
+            color: #091544;
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .container h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        table {
+            margin-top: 5px;
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        table th,
+        table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table th {
+            background-color: #FAFAFA;
+            color: #091544;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+
+        table tr:hover {
+            background-color: #f7f7f7;
+        }
+
+        table td input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button[type="submit"] {
+            background-color: #3a85e0;
+            color: #fff;
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #2d6ec7;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 16px;
+            color: #3a85e0;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #2d6ec7;
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .client-selection{
+            padding: 10px;
+        }
+        select{
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #e4e4e4;
+        }
+
+        label{
+            color: #091544;
+        }   
+        /* Hide number input spinners */
+        .no-spinner::-webkit-outer-spin-button,
+        .no-spinner::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Firefox */
+        .no-spinner {
+             -moz-appearance: textfield;
+        }    
+    </style>
+</head>
+
+<body>
+    <header>Fill Timesheet for {{ current_month }}</header>
+    <div class="container">
+        <h1>Fill in the Details</h1>
+            <label for="selected-client"><strong>Select Client:</strong></label>
+            <select id="selected-client" name="selected_client">
+                {% for client in client_project_map.keys() %}
+                <option value="{{ client }}">{{ client }}</option>
+                {% endfor %}
+            </select>
+            <label for="selected-project" style="margin-left: 20px;"><strong>Select Project:</strong></label>
+            <select id="selected-project" name="selected_project">
+                {% for project in client_project_map[client_project_map.keys()|list|first] %}
+                <option value="{{ project }}">{{ project }}</option>
+                {% endfor %}
+            </select>
+
+
+        <form method="POST">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Client</th>
+                        <th>Project</th>
+                        <th>Hours Worked</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody id="timesheet-body">
+                    {% for entry in timesheet_data %}
+                    <tr data-client="{{ entry.client }}" data-project="{{ entry.project }}">
+                        <td>
+                            {{ entry.date }}
+                            <input type="hidden" name="date" value="{{ entry.date }}">
+                            <input type="hidden" name="client" value="{{ entry.client }}">
+                            <input type="hidden" name="project" value="{{ entry.project }}">
+                        </td>
+                        <td>
+                            {{ entry.client }}
+                        </td>
+                        <td>
+                            {{ entry.project }}
+                        </td>
+                        <td>
+                            <input type="number" class="no-spinner" name="hours_worked" step="1" min="0" max="24"
+                                value="{{ entry.hours_worked }}" {% if entry.read_only_hours %}readonly{% endif %}>
+                        </td>
+                        <td>
+                            <input type="text" name="remarks" value="{{ entry.remarks }}" {% if entry.read_only_remarks
+                                %}readonly{% endif %}>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+            <button type="submit" name="action" value="save_draft" class="btn btn-secondary">
+                Save Draft
+            </button>
+            <button type="submit" name="action" value="submit" class="btn btn-success">
+                Submit
+            </button>
+        </form>
+        <a class="back-link" href="{{ url_for('employee_timesheets') }}">&larr; Back to Timesheets</a>
+    </div>
+</body>
+<script>
+    const clientProjectMap = {{ client_project_map | tojson }};
+    const clientSelect = document.getElementById('selected-client');
+    const projectSelect = document.getElementById('selected-project');
+    const rows = document.querySelectorAll('#timesheet-body tr');
+
+    function updateProjectOptions(client) {
+        projectSelect.innerHTML = '';
+        clientProjectMap[client].forEach(project => {
+            const opt = document.createElement('option');
+            opt.value = project;
+            opt.textContent = project;
+            projectSelect.appendChild(opt);
+        });
+        filterRows(client, clientProjectMap[client][0]); // Show initial rows
+    }
+
+    function filterRows(client, project) {
+        rows.forEach(row => {
+            const rowClient = row.getAttribute('data-client');
+            const rowProject = row.getAttribute('data-project');
+            row.style.display = (rowClient === client && rowProject === project) ? '' : 'none';
+        });
+    }
+
+    clientSelect.addEventListener('change', function () {
+        updateProjectOptions(this.value);
+    });
+
+    projectSelect.addEventListener('change', function () {
+        filterRows(clientSelect.value, this.value);
+    });
+
+    // Initial setup
+    updateProjectOptions(clientSelect.value);
+</script>
+
+
+</html>

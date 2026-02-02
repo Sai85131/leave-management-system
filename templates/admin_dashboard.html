@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;  
+            height: 100vh;
+            overflow: hidden;
+        }   
+
+        .sidebar {
+            width: 250px;
+            background-color: #091544;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            box-shadow: 3px 0 5px rgba(0, 0, 0, 0.1);
+            animation: slideIn 0.5s ease;
+        }
+
+        .sidebar h2 {
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 18px;
+            font-weight: bold;
+            color: #18126b; /*sidebar names*/
+            background-color: #ffffff; /*Sidebar buttons "Apply leave","View your leaves"*/
+            border-radius: 8px;
+            text-decoration: none;
+            text-align: center;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar a:hover {
+            background-color: #ffffff;
+            transform: translateY(-5px);
+        }
+
+        .sidebar a:active {
+            background-color: #2d2d2d;
+            transform: translateY(0);
+        }
+
+        .sidebar .logout-btn {
+            padding: 10px;
+            position: relative;
+            background-color: #ffffff;
+            font-size: 16px;
+        }
+
+        .sidebar .logout-btn:hover {
+            background-color: #ffffff;
+        }
+
+        .content {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content h1 {
+            color: #333;
+            font-size: 32px;
+            margin-top: 0;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .content p {
+            font-size: 18px;
+            color: #666;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            0% {
+                opacity: 0;
+                transform: translateX(-100%);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Adding background animation */
+        .background-animate {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(120deg, #f0f4f8, #e0ecfc);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+            z-index: -1;
+            animation: backgroundSlide 10s infinite alternate ease-in-out;
+        }
+
+        @keyframes backgroundSlide {
+            0% {
+                background-position: 0% 50%;
+            }
+            100% {
+                background-position: 100% 50%;
+            }
+        }

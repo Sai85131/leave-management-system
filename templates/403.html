@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+ 
+<head>
+    <meta charset="UTF-8">
+    <title>403 Forbidden</title>
+    <script src="https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs" type="module"></script>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+        }
+ 
+        .question-video-player {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+ 
+        .error-box {
+            padding: 20px;
+        }
+ 
+        a {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+ 
+        a:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+ 
+<body>
+    <div class="error-box">
+        <h1>403 - Forbidden</h1>
+        <div class="question-video-player">
+            <dotlottie-player src="https://lottie.host/524f29a3-7303-4316-96ee-17fb32edd283/ULc0uLJpfU.lottie"
+                background="transparent" speed="1" style="width: 300px; height: auto;" loop autoplay></dotlottie-player>
+        </div>
+        <p>{{ message }}</p>
+        <a href="{{ url_for('dashboard') }}">Go back to Dashboard</a>
+    </div>
+</body>
+ 
+</html>

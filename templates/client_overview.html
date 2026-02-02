@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Overview</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            margin: 20px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #007bff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        button {
+            margin: 10px 0;
+            padding: 10px 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Client Overview</h1>
+    <table>
+        <tr>
+            <th>Client</th>
+            <th>Project</th>
+            <th>Assigned Employees</th>
+            <th>Actions</th>
+        </tr>
+        {% for client in data %}
+            {% for project in client.projects %}
+            <tr>
+                <td>{{ client.client_name }}</td>
+                <td>{{ project.project_name }}</td>
+                <td>
+                    <ul>
+                        {% for employee in project.employees %}
+                        <li>{{ employee.name }}</li>
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td>
+                    <button onclick="window.location.href='/client-details/{{ client.client_id }}'">View Details</button>
+                </td>
+            </tr>
+            {% endfor %}
+        {% endfor %}
+    </table>
+</div>
+
+</body>
+</html>

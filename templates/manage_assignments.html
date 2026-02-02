@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %} Manage Assignments {% endblock %}
+ 
+{% block extra_head %}
+<title>Manage Assignments</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    .content {
+        padding: 20px;
+        overflow-y: auto;
+    }
+ 
+    .datalist {
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 16px;
+        background-color: #fff;
+        transition: box-shadow 0.3s ease;
+    }
+ 
+    .datalist:focus {
+        outline: none;
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+        border-color: #0056b3;
+    }
+ 
+    .datalist.selected {
+        border-color: #0056b3;
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+    }
+ 
+    .dropdown-menu > div {
+        padding: 8px 12px;
+        cursor: pointer;
+    }
+ 
+    .dropdown-menu > div:hover {
+        background-color: #f1f1f1;
+    }
+</style>
+{% endblock %}
+ 
+{% block content %}
+<!-- Edit Client Modal -->
+<div class="modal fade" id="editClientModal" tabindex="-1" aria-labelledby="editClientModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" action="{{ url_for('update_client_name') }}">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editClientModalLabel">Edit Client Name</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="client_id" id="modal-client-id">
+          <div class="mb-3">
+            <label for="modal-client-name" class="form-label">New Client Name</label>
+            <input type="text" class="form-control" id="modal-client-name" name="client_name" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+ 
+<!-- Edit Project Modal -->
+<div class="modal fade" id="editProjectModal" tabindex="-1" aria-labelledby="editProjectModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" action="{{ url_for('update_project_name') }}">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editProjectModalLabel">Edit Project Name</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="project_id" id="modal-project-id">
+          <div class="mb-3">
+            <label for="modal-project-name" class="form-label">New Project Name</label>
+            <input type="text" class="form-control" id="modal-project-name" name="project_name" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+ 
+<div class="content container mt-5">
+  <h2 class="mb-4">Manage Assignments</h2>
+ 
+  <!-- CLIENT ASSIGNMENT SECTION -->
+  <div class="mb-4 position-relative">
+    <label for="user-search-client" class="form-label">Select Employee/Manager (for Clients):</label>
+    <input type="text" id="user-search-client" class="form-control datalist" placeholder="Search for employee or manager..." autocomplete="off">
+    <div id="suggestions-client" class="dropdown-menu w-100 shadow" style="display: none;"></div>
+  </div>
+ 
+  <form action="{{ url_for('manage_assignments') }}" method="POST" id="clientForm">
+    <input type="hidden" name="action" value="assign_client" id="clientAction">
+    <input type="hidden" name="user_id" id="user-client">
+    <div class="mb-3">
+      <label for="clients" class="form-label">Assign Clients:</label>
+      <input type="text" id="clientSearch" class="form-control mb-2" placeholder="Search clients...">
+      <select name="client_ids[]" id="clients" class="form-select" multiple required>
+        {% for client in clients %}
+          <option value="{{ client.id }}">{{ client.name }}</option>
+        {% endfor %}
+      </select>
+      <small class="text-muted">Hold Ctrl (Cmd on Mac) to select multiple clients.</small>
+    </div>
+    <button type="submit" class="btn btn-primary" onclick="setClientAction('assign_client')">Assign Clients</button>
+    <button type="submit" class="btn btn-danger" onclick="setClientAction('delete_client')">Delete Clients</button>
+    <button type="button" class="btn btn-primary" onclick="openEditClientModal()">Edit Client</button>
+  </form>
+ 
+  <hr class="my-5">
+ 
+  <!-- PROJECT ASSIGNMENT SECTION -->
+  <div class="mb-4 position-relative">
+    <label for="user-search-project" class="form-label">Select Employee/Manager (for Projects):</label>
+    <input type="text" id="user-search-project" class="form-control datalist" placeholder="Search for employee or manager..." autocomplete="off">
+    <div id="suggestions-project" class="dropdown-menu w-100 shadow" style="display: none;"></div>
+  </div>
+ 
+  <form action="{{ url_for('manage_assignments') }}" method="POST" id="projectForm">
+    <input type="hidden" name="action" value="assign_project" id="projectAction">
+    <input type="hidden" name="user_id" id="user-project">
+    <div class="mb-3">
+      <label for="projects" class="form-label">Assign Projects:</label>
+      <input type="text" id="projectSearch" class="form-control mb-2" placeholder="Search projects...">
+      <select name="project_ids[]" id="projects" class="form-select" multiple required>
+        {% for project in projects %}
+          <option value="{{ project.id }}">{{ project.name }}</option>
+        {% endfor %}
+      </select>
+      <small class="text-muted">Hold Ctrl (Cmd on Mac) to select multiple projects.</small>
+    </div>
+    <button type="submit" class="btn btn-primary" onclick="setProjectAction('assign_project')">Assign Projects</button>
+    <button type="submit" class="btn btn-danger" onclick="setProjectAction('delete_project')">Delete Projects</button>
+    <button type="button" class="btn btn-primary" onclick="openEditProjectModal()">Edit Project</button>
+  </form>
+</div>
+{% endblock %}
+ 
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+ 
+<script>
+  const users = [
+    {% for user in users %}
+      {
+        id: {{ user.id }},
+        name: "{{ user.name|escape }}",
+        role: "{{ user.role|escape }}"
+      }{{ "," if not loop.last }}
+    {% endfor %}
+  ];
+ 
+  function setupUserSearch(inputId, hiddenInputId, dropdownId) {
+    const $input = $('#' + inputId);
+    const $dropdown = $('#' + dropdownId);
+    const $hidden = $('#' + hiddenInputId);
+ 
+    $input.on('input', function () {
+      const query = this.value.trim().toLowerCase();
+      $dropdown.empty().hide();
+      $input.removeClass('selected');
+      if (query.length === 0) return;
+ 
+      const matches = users.filter(u => u.name.toLowerCase().startsWith(query));
+      if (matches.length === 0) return;
+ 
+      matches.forEach(user => {
+        const item = $(`<div>${user.name} (${user.role})</div>`);
+        item.on('click', function () {
+          $input.val(`${user.name} (${user.role})`).addClass('selected');
+          $hidden.val(user.id);
+          $dropdown.hide();
+        });
+        $dropdown.append(item);
+      });
+      $dropdown.show();
+    });
+ 
+    $input.on('focusout', function () {
+      setTimeout(() => $dropdown.hide(), 200);
+    });
+  }
+ 
+  function setClientAction(action) {
+    document.getElementById('clientAction').value = action;
+  }
+ 
+  function setProjectAction(action) {
+    document.getElementById('projectAction').value = action;
+  }
+ 
+  function openEditClientModal() {
+    const sel = document.getElementById('clients');
+    const selected = sel.options[sel.selectedIndex];
+    if (!selected) {
+      alert('Please select a client name to edit.');
+      return;
+    }
+    document.getElementById('modal-client-id').value = selected.value;
+    document.getElementById('modal-client-name').value = selected.text;
+    new bootstrap.Modal(document.getElementById('editClientModal')).show();
+  }
+ 
+  function openEditProjectModal() {
+    const sel = document.getElementById('projects');
+    const selected = sel.options[sel.selectedIndex];
+    if (!selected) {
+      alert('Please select a project name to edit.');
+      return;
+    }
+    document.getElementById('modal-project-id').value = selected.value;
+    document.getElementById('modal-project-name').value = selected.text;
+    new bootstrap.Modal(document.getElementById('editProjectModal')).show();
+  }
+ 
+  $(document).ready(function () {
+    setupUserSearch('user-search-client', 'user-client', 'suggestions-client');
+    setupUserSearch('user-search-project', 'user-project', 'suggestions-project');
+ 
+    $('#clientSearch').on('input', function () {
+      const filter = this.value.toLowerCase();
+      $('#clients option').each(function () {
+        $(this).toggle($(this).text().toLowerCase().startsWith(filter));
+      });
+    });
+ 
+    $('#projectSearch').on('input', function () {
+      const filter = this.value.toLowerCase();
+      $('#projects option').each(function () {
+        $(this).toggle($(this).text().toLowerCase().startsWith(filter));
+      });
+    });
+  });
+</script>
+{% endblock %}
+ 
+ 
