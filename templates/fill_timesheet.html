@@ -131,8 +131,8 @@
 
         label{
             color: #091544;
-        }   
-        /* Hide number input spinners */
+        }
+            /* Hide number input spinners */
         .no-spinner::-webkit-outer-spin-button,
         .no-spinner::-webkit-inner-spin-button {
             -webkit-appearance: none;
@@ -142,7 +142,7 @@
         /* Firefox */
         .no-spinner {
              -moz-appearance: textfield;
-        }    
+        }
     </style>
 </head>
 
@@ -191,7 +191,7 @@
                             {{ entry.project }}
                         </td>
                         <td>
-                            <input type="number" class="no-spinner" name="hours_worked" step="1" min="0" max="24"
+                            <input type="number" name="hours_worked" step="1" min="0" max="24"
                                 value="{{ entry.hours_worked }}" {% if entry.read_only_hours %}readonly{% endif %}>
                         </td>
                         <td>

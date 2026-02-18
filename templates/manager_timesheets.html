@@ -117,12 +117,15 @@
  
     .badge {
         font-size: 12px;
-        background-color: #0056b3;;
-        padding: 3px 8px;
+        background-color: #fff;   /* Plain white */
+        color: #333;              /* Dark text */
+        padding: 5px 10px;        /* Thicker padding */
         border-radius: 6px;
         margin-left: 6px;
+        border: none;
+        font-weight: bold;        /* Bold text */
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); /* Subtle shadow */
     }
- 
 </style>
 {% endblock %}
  
@@ -135,20 +138,24 @@
 </form>
  
 <div class="employee-grid">
-    {% for employee in employees|sort(attribute='name') %}
-    <div class="employee-item">
-        <div>
-            <h2>
-                {{ employee.name }}
-                {% if employee.id == current_user.id %}
-                <span class="badge">My Timesheet</span>
-                {% endif %}
-            </h2>
-            <p>{{ employee.email }}</p>
+    {% if employees %}
+        {% for employee in employees|sort(attribute='name') %}
+        <div class="employee-item">
+            <div>
+                <h2>
+                    {{ employee.name }}
+                    {% if employee.id == current_user.id %}
+                    <span class="badge">My Timesheet</span>
+                    {% endif %}
+                </h2>
+                <p>{{ employee.email }}</p>
+            </div>
+            <a href="{{ url_for('view_employee_timesheets', employee_id=employee.id) }}">View Timesheets</a>
         </div>
-        <a href="{{ url_for('view_employee_timesheets', employee_id=employee.id) }}">View Timesheets</a>
-    </div>
-    {% endfor %}
+        {% endfor %}
+    {% else %}
+        <p style="text-align:center; color:#777;">No employees found.</p>
+    {% endif %}
 </div>
  
 <div class="pagination">

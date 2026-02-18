@@ -1,91 +1,292 @@
 {% extends "base.html"%}
-{%block title%} Manage Clients {% endblock %}
+{%block title%} Manage Clients And Projects {% endblock %}
 {%block extra_head%}
-    <title>Manage Clients</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
+        :root {
+            --brand-orange: #ef7136;
+            --brand-orange-dark: #d85c1a;
+            --brand-orange-light: #fff5f0;
+            --neutral-bg: #fafbfc;            --neutral-dark: #212529;
+            --neutral-mid: #6c757d;
+            --white: #ffffff;
+            --border-light: #dee2e6;
+        }
+
+        .page-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-header {
+            background: var(--white);
+            border-left: 4px solid var(--brand-orange);
+            border-radius: 0.5rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .page-header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--neutral-dark);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .page-header h1 i {
+            color: var(--brand-orange);
+        }
+
+        .page-header p {
+            margin: 0.5rem 0 0 0;
+            color: var(--neutral-mid);
+            font-size: 0.95rem;
+        }
+
+        .form-card {
+            background: var(--white);
+            border: 1px solid var(--border-light);
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+
+        .card-header-custom {
+            background: var(--neutral-bg);
+            padding: 1.25rem 1.5rem;
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .card-header-custom h5 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--neutral-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-header-custom h5 i {
+            color: var(--brand-orange);
+        }
+
+        .card-body-custom {
+            padding: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--neutral-dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .form-label i {
+            color: var(--brand-orange);
+            font-size: 0.9rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid var(--border-light);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--brand-orange);
+            box-shadow: 0 0 0 3px rgba(239, 113, 54, 0.1);
+            outline: none;
+        }
+
+        .project-field-container {
+            position: relative;
+            margin-bottom: 0.75rem;
+        }
+
+        .project-input {
+            padding-right: 45px;
+        }
+
         .remove-btn {
             position: absolute;
             top: 50%;
             right: 10px;
             transform: translateY(-50%);
             background: transparent;
-            color: #6c757d;
+            color: var(--neutral-mid);
             border: none;
-            width: 24px;
-            height: 24px;
+            width: 32px;
+            height: 32px;
             cursor: pointer;
             padding: 0;
             display: flex;
             align-items: center;
             justify-content: center;
+            border-radius: 0.25rem;
+            font-size: 1.5rem;
+            transition: all 0.2s ease;
         }
 
         .remove-btn:hover {
-            color: #ff1744;
+            background: #fff5f5;
+            color: #dc3545;
         }
 
-        .project-field-container {
-            position: relative;
-            margin-bottom: 0.5rem;
+        .btn-add-more {
+            background: transparent;
+            border: 2px dashed var(--brand-orange);
+            color: var(--brand-orange);
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
-        .project-input {
-            padding-right: 35px;
+        .btn-add-more:hover {
+            background: var(--brand-orange-light);
+            border-color: var(--brand-orange-dark);
+            color: var(--brand-orange-dark);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--brand-orange) 0%, var(--brand-orange-dark) 100%);
+            color: var(--white);
+            padding: 0.75rem 1.75rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 113, 54, 0.4);
+            color: var(--white);
+        }
+
+        .projects-section {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--neutral-bg);
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-light);
+        }
+
+        .projects-label {
+            font-weight: 600;
+            color: var(--neutral-dark);
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                padding: 1.25rem 1.5rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .card-body-custom {
+                padding: 1.25rem;
+            }
         }
     </style>
 {% endblock %}
 
 {%block content%}
-<div class="container mt-5">
-    <h2 class="mb-4">Manage Clients</h2>
-    
+<div class="page-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1><i class="fas fa-building"></i> Manage Clients And Projects</h1>
+        <p>Add new clients and assign projects to them</p>
+    </div>
+
     <!-- Add Client Form -->
-    <div class="card mb-5">
-        <div class="card-body">
-            <h5 class="card-title">Add New Client</h5>
+    <div class="form-card">
+        <div class="card-header-custom">
+            <h5><i class="fas fa-plus-circle"></i> Add New Client</h5>
+        </div>
+        <div class="card-body-custom">
             <form action="{{ url_for('manage_clients') }}" method="POST">
                 <input type="hidden" name="action" value="add_client">
                 <div class="mb-3">
-                    <label for="client-name" class="form-label">Client Name:</label>
+                    <label for="client-name" class="form-label">
+                        <i class="fas fa-building"></i> Client Name
+                    </label>
                     <input type="text" name="client_name" id="client-name" class="form-control" placeholder="Enter client name" required>
                 </div>
-                <button type="submit" class="btn btn-primary">Add Client</button>
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-plus"></i> Add Client
+                </button>
             </form>
         </div>
     </div>
-    
+   
     <!-- Add Projects Form -->
-    <div class="card">
-        <div class="card-body">
-            <h5 class="card-title">Add Projects to Client</h5>
+    <div class="form-card">
+        <div class="card-header-custom">
+            <h5><i class="fas fa-folder-plus"></i> Add Projects to Client</h5>
+        </div>
+        <div class="card-body-custom">
             <form action="{{ url_for('manage_clients') }}" method="POST">
                 <input type="hidden" name="action" value="add_projects_to_client">
-                <div class="mb-3">
-                    <label for="client-select" class="form-label">Select Client:</label>
+               
+                <div class="mb-4">
+                    <label for="client-select" class="form-label">
+                        <i class="fas fa-building"></i> Select Client
+                    </label>
                     <select name="client_id" id="client-select" class="form-select" required>
-                        <option value="" selected disabled>Select a client</option>
+                        <option value="" selected disabled>Choose a client...</option>
                         {% for client in clients %}
                             <option value="{{ client.id }}">{{ client.name }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                
-                <div class="mb-3">
-                    <label class="form-label">Projects:</label>
+               
+                <div class="projects-section">
+                    <div class="projects-label">
+                        <i class="fas fa-project-diagram"></i> Projects
+                    </div>
                     <div id="project-names-container">
                         <div class="project-field-container">
-                            <input type="text" name="project_name[]" class="form-control project-input mb-2" placeholder="Enter project name" required>
-                            <button type="button" class="remove-btn" onclick="removeProjectField(this)">&times;</button>
+                            <input type="text" name="project_name[]" class="form-control project-input" placeholder="Enter project name" required>
+                            <button type="button" class="remove-btn" onclick="removeProjectField(this)" title="Remove project">
+                                <i class="fas fa-times"></i>
+                            </button>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="add-more-projects">
+                    <button type="button" class="btn-add-more mt-2" id="add-more-projects">
                         <i class="fas fa-plus"></i> Add Another Project
                     </button>
                 </div>
-                
-                <button type="submit" class="btn btn-primary">Add Projects</button>
+               
+                <div class="mt-4">
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-check"></i> Add Projects
+                    </button>
+                </div>
             </form>
         </div>
     </div>
@@ -100,10 +301,15 @@
             const newField = document.createElement('div');
             newField.className = 'project-field-container';
             newField.innerHTML = `
-                <input type="text" name="project_name[]" class="form-control project-input mb-2" placeholder="Enter project name" required>
-                <button type="button" class="remove-btn" onclick="removeProjectField(this)">&times;</button>
+                <input type="text" name="project_name[]" class="form-control project-input" placeholder="Enter project name" required>
+                <button type="button" class="remove-btn" onclick="removeProjectField(this)" title="Remove project">
+                    <i class="fas fa-times"></i>
+                </button>
             `;
             container.appendChild(newField);
+           
+            // Focus on the new input
+            newField.querySelector('input').focus();
         });
 
         // Remove project field
@@ -113,7 +319,9 @@
                 button.parentElement.remove();
             } else {
                 // If it's the last field, just clear it instead of removing
-                button.previousElementSibling.value = '';
+                const input = button.parentElement.querySelector('input');
+                input.value = '';
+                input.focus();
             }
         }
     </script>

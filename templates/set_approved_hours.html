@@ -1,41 +1,5 @@
 {% extends 'base.html' %}
 {% block content %}
-<style>
-  .dots-btn {
-    background: none;
-    border: none;
-    font-size: 20px;
-    cursor: pointer;
-  }
-  .dropdown {
-    position: relative;
-    display: inline-block;
-  }
-  .dropdown-content {
-    display: none;
-    position: absolute;
-    right: 0;
-    background-color: #fff;
-    min-width: 160px;
-    box-shadow: 0px 4px 8px rgba(0,0,0,0.2);
-    border-radius: 6px;
-    z-index: 1;
-  }
-  .dropdown-content button {
-    width: 100%;
-    padding: 10px;
-    border: none;
-    background: none;
-    text-align: left;
-    cursor: pointer;
-  }
-  .dropdown-content button:hover {
-    background-color: #f1f1f1;
-  }
-  .dropdown:hover .dropdown-content {
-    display: block;
-  }
-</style>
 
 {% if locked %}
 <div class="alert alert-warning">
@@ -70,30 +34,17 @@
           <th>Project(s)</th>
           <th>Calculated Hours</th>
           <th>Finalized (Editable)</th>
-          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
         {% for emp in employees %}
         <tr>
           <td>{{ emp.name }}</td>
-
-          <!-- Clients -->
           <td>
             {% if emp.clients|length > 1 %}
               <select class="form-control" name="client_{{ emp.id }}">
                 {% for client in emp.clients %}
-                  {# Find selected client (works if selected_clients is list or dict) #}
-                  {% set selected_client = (
-                        selected_clients 
-                        | selectattr("employee_id", "equalto", emp.id) 
-                        | map(attribute="client") 
-                        | list 
-                      ) %}
-                  <option value="{{ client }}" 
-                          {% if selected_client and client == selected_client[0] %}selected{% endif %}>
-                    {{ client }}
-                  </option>
+                <option value="{{ client }}" {% if client == selected_clients.get(emp.id) %}selected{% endif %}>{{ client }}</option>
                 {% endfor %}
               </select>
             {% elif emp.clients|length == 1 %}
@@ -103,22 +54,13 @@
               <span class="text-muted">No client assigned</span>
             {% endif %}
           </td>
-
-          <!-- Projects -->
           <td>
             {% if emp.projects|length > 1 %}
               <select class="form-control" name="project_{{ emp.id }}">
                 {% for project in emp.projects %}
-                  {% set selected_project = (
-                        selected_projects 
-                        | selectattr("employee_id", "equalto", emp.id) 
-                        | map(attribute="project") 
-                        | list 
-                      ) %}
-                  <option value="{{ project }}" 
-                          {% if selected_project and project == selected_project[0] %}selected{% endif %}>
-                    {{ project }}
-                  </option>
+                <option value="{{ project }}" {% if project == selected_projects.get(emp.id) %}selected{% endif %}>
+                  {{ project }}
+                </option>
                 {% endfor %}
               </select>
             {% elif emp.projects|length == 1 %}
@@ -128,50 +70,22 @@
               <span class="text-muted">No project assigned</span>
             {% endif %}
           </td>
+          <td>{{ calculated_hours.get(emp.id, 0) }}</td>
 
-          <!-- Calculated Hours -->
           <td>
-            {% set emp_hours = (
-                  calculated_hours 
-                  | selectattr("employee_id", "equalto", emp.id) 
-                  | map(attribute="hours") 
-                  | list 
-                ) %}
-            {{ emp_hours[0] if emp_hours else 0 }}
-          </td>
-
-          <!-- Finalized Hours -->
-          <td>
-            {% set final_hours = (
-                  finalized_hours 
-                  | selectattr("employee_id", "equalto", emp.id) 
-                  | map(attribute="hours") 
-                  | list 
-                ) %}
             {% if current_user.role == 'R_Manager' and not locked %}
               <input type="number" step="0.5" min="0" name="finalized_{{ emp.id }}"
-                     value="{{ final_hours[0] if final_hours else '' }}" class="form-control">
+                    value="{{ finalized_hours.get(emp.id, '') }}" class="form-control">
             {% else %}
-              {{ final_hours[0] if final_hours else (emp_hours[0] if emp_hours else 0) }}
+              {{ finalized_hours.get(emp.id, calculated_hours.get(emp.id, 0)) }}
             {% endif %}
-          </td>
-
-          <!-- Actions -->
-          <td>
-            <div class="dropdown">
-              <button class="dots-btn" type="button">⋮</button>
-              <div class="dropdown-content">
-                <a class="dropdown-item" href="{{ url_for('view_details', employee_id=emp.id) }}?month={{ month_date.strftime('%Y-%m') }}">
-                  View Details
-                </a>
-              </div>
-            </div>
           </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
 
+    <!-- Submit Button appears only for Managers when not locked -->
     {% if current_user.role == 'R_Manager' and not locked %}
       <button type="submit" class="btn btn-primary">Save Approved Hours</button>
     {% endif %}
@@ -192,4 +106,3 @@
   }
 </script>
 {% endblock %}
- 

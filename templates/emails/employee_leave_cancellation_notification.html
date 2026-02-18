@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -5,8 +6,7 @@
 </head>
 <body>
     <p>Dear {{ employee.name }},</p>
-    <p>Your leave request from {{ leave_request.start_date }} to {{ leave_request.end_date }} has been <strong>cancelled</strong>.</p>
-    <p>your leave request was cancelled .</p>
-    <p>Regards,<br>Leave Management System</p>
+    <p>Your leave request from {{ leave_request.start_date.strftime('%d/%m/%Y')}} to {{ leave_request.end_date.strftime('%d/%m/%Y') }} has been <strong>cancelled</strong>.</p>
+    <p>Regards,<br>Leave Management System.</p>
 </body>
 </html>
