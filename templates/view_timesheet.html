@@ -1,14 +1,14 @@
 {% extends "base.html" %}
- 
+
 {% block title %}Timesheet - {{ month }}{% endblock %}
- 
+
 {% block extra_head %}
 <style>
     .header-info {
         margin-bottom: 20px;
         font-size: 16px;
     }
- 
+
     table {
         width: 100%;
         border-collapse: collapse;
@@ -18,30 +18,30 @@
         overflow: hidden;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
     }
- 
+
     th, td {
         padding: 12px;
         border-bottom: 1px solid #eaeaea;
         text-align: left;
     }
- 
+
     th {
         background-color: #f3f4f6;
         color: #333;
         font-size: 14px;
     }
- 
+
     td {
         font-size: 15px;
     }
- 
+
     .timesheet-title {
         font-size: 28px;
         font-weight: 600;
         margin-bottom: 20px;
         color: #333;
     }
- 
+
     select {
         padding: 8px;
         border-radius: 8px;
@@ -50,12 +50,12 @@
     }
 </style>
 {% endblock %}
- 
+
 {% block content %}
 <div class="content">
     <div class="header-info">
         <div class="timesheet-title">Timesheet - {{ month }}</div>
- 
+
         {% if clients %}
         <label for="clientFilter">Client:</label>
         <select id="clientFilter">
@@ -64,7 +64,7 @@
             {% endfor %}
         </select>
         {% endif %}
- 
+
         <label for="projectFilter">Project:</label>
         <select id="projectFilter">
             <option value="all">All Projects</option>
@@ -73,7 +73,7 @@
             {% endfor %}
         </select>
     </div>
- 
+
     {% if timesheets %}
     <table>
         <thead>
@@ -103,48 +103,47 @@
     {% endif %}
 </div>
 {% endblock %}
- 
+
 {% block extra_scripts %}
 <script>
 const projectsByClient = {{ projects_by_client | tojson }};
- 
+
 function updateProjectDropdown() {
     const clientSelect = document.getElementById("clientFilter");
     const projectSelect = document.getElementById("projectFilter");
     const selectedClient = clientSelect.value;
- 
+
     projectSelect.innerHTML = '<option value="all">All Projects</option>';
     const projects = projectsByClient[selectedClient] || [];
- 
+
     projects.forEach(project => {
         const opt = document.createElement("option");
         opt.value = project;
         opt.textContent = project;
         projectSelect.appendChild(opt);
     });
- 
+
     filterTimesheets();
 }
- 
+
 function filterTimesheets() {
     const selectedClient = document.getElementById("clientFilter").value;
     const selectedProject = document.getElementById("projectFilter").value;
- 
+
     const rows = document.querySelectorAll("tbody tr");
     rows.forEach(row => {
         const rowClient = row.getAttribute("data-client");
         const rowProject = row.getAttribute("data-project");
- 
+
         const clientMatch = rowClient === selectedClient;
         const projectMatch = selectedProject === "all" || rowProject === selectedProject;
- 
+
         row.style.display = (clientMatch && projectMatch) ? "" : "none";
     });
 }
- 
+
 document.getElementById("clientFilter").addEventListener("change", updateProjectDropdown);
 document.getElementById("projectFilter").addEventListener("change", filterTimesheets);
 window.addEventListener('DOMContentLoaded', filterTimesheets);
 </script>
 {% endblock %}
- 

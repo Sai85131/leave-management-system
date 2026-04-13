@@ -154,7 +154,6 @@
     <thead>
         <tr>
             <th>Employee</th>
-            <th>Clients</th>
             <th>Leave Type</th>
             <th>Start Date</th>
             <th>End Date</th>
@@ -166,7 +165,6 @@
         {% for leave in leaves %}
         <tr>
             <td>{{ leave.employee.name }}</td>
-            <td>{{ leave.client }}</td>
             <td>{{ leave.leave_type }}</td>
             <td>{{ leave.start_date.strftime('%d/%m/%Y') }}</td>
             <td>{{ leave.end_date.strftime('%d/%m/%Y') }}</td>

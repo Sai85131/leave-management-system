@@ -1,103 +1,771 @@
 {% extends "base.html"%}
 {% block title%} Change Assignments {% endblock %}
 {% block extra_head%}
-    <title>Change Assignments</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <style>
-        .card-header h5 {
-            color: #6c757d; /* Bootstrap's gray color */
-            margin-bottom: 0.5rem; /* Reduced spacing */
+        :root {
+            --brand-orange: #ef7136;
+            --brand-orange-dark: #d85c1a;
+            --brand-orange-light: #fff5f0;
+            --brand-blue: #4b7cde;
+            --neutral-bg: #f8f9fc;            --neutral-dark: #212529;
+            --neutral-mid: #6c757d;
+            --white: #ffffff;
+            --border-light: #e1e4e8;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
         }
-        h1.text-center {
-            color: #6c757d; /* Matching gray for main heading */
-            margin-bottom: 1rem; /* Reduced from mb-4 (1.5rem) */
+
+        body {
+            background: var(--neutral-bg);
+        }
+
+        .page-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Compact Page Header */
+        .page-header {
+            background: linear-gradient(135deg, var(--brand-orange) 0%, var(--brand-orange-dark) 100%);
+            border-radius: 0.75rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+            color: var(--white);
+        }
+
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 0 0.25rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--white);
+        }
+
+        .page-header p {
+            margin: 0;
+            opacity: 0.95;
+            font-size: 0.9rem;
+        }
+
+        /* Accordion Styles */
+        .accordion {
+            --bs-accordion-border-color: var(--border-light);
+            --bs-accordion-bg: var(--white);
+        }
+
+        .accordion-item {
+            background: var(--white);
+            border: 1px solid var(--border-light);
+            margin-bottom: 1rem;
+            border-radius: 0.5rem !important;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.2s ease;
+        }
+
+        .accordion-item:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .accordion-button {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--neutral-dark);
+            padding: 1.25rem 1.5rem;
+            background: var(--white);
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background: linear-gradient(to right, var(--brand-orange-light) 0%, var(--white) 100%);
+            color: var(--brand-orange-dark);
+            box-shadow: none;
+        }
+
+        .accordion-button:focus {
+            box-shadow: 0 0 0 3px rgba(239, 113, 54, 0.15);
+            border-color: var(--brand-orange);
+        }
+
+        .accordion-button::after {
+            margin-left: auto;
+        }
+
+        .accordion-button .badge {
+            margin-left: auto;
+            margin-right: 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.35rem 0.65rem;
+        }
+
+        .accordion-body {
+            padding: 1.5rem;
+            background: var(--white);
+        }
+
+        /* Form Elements */
+        .form-label {
+            font-weight: 600;
+            color: var(--neutral-dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-select {
+            border: 1px solid var(--border-light);
+            border-radius: 0.5rem;
+            padding: 0.625rem 0.875rem;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        .form-select:focus {
+            border-color: var(--brand-orange);
+            box-shadow: 0 0 0 3px rgba(239, 113, 54, 0.1);
+        }
+
+        /* Search Input */
+        .search-wrapper {
+            position: relative;
+            margin-bottom: 0.75rem;
+        }
+
+        .search-input {
+            border: 1px solid var(--border-light);
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+            width: 100%;
+            background: #fafbfc;
+        }
+
+        .search-input:focus {
+            border-color: var(--brand-orange);
+            box-shadow: 0 0 0 3px rgba(239, 113, 54, 0.08);
+            outline: none;
+            background: var(--white);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--neutral-mid);
+            font-size: 0.875rem;
+        }
+
+        /* Compact Multi-select */
+        .multi-select-container {
+            border: 1px solid var(--border-light);
+            border-radius: 0.5rem;
+            background: var(--white);
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 0.25rem;
+        }
+
+        .multi-select-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .multi-select-container::-webkit-scrollbar-track {
+            background: #f1f3f5;
+            border-radius: 3px;
+        }
+
+        .multi-select-container::-webkit-scrollbar-thumb {
+            background: #c5ccd4;
+            border-radius: 3px;
+        }
+
+        .multi-select-container::-webkit-scrollbar-thumb:hover {
+            background: var(--brand-orange);
+        }
+
+        .checkbox-item {
+            padding: 0.5rem 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            border-radius: 0.375rem;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+
+        .checkbox-item:hover {
+            background: #f6f8fa;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--brand-orange);
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+            flex: 1;
+            font-size: 0.875rem;
+            font-weight: 400;
+            color: var(--neutral-dark);
+        }
+
+        .checkbox-item label small {
+            color: var(--neutral-mid);
+            font-size: 0.75rem;
+            margin-left: 0.25rem;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.625rem 0.75rem;
+            background: #f6f8fa;
+            border-radius: 0.375rem;
+            margin-top: 0.625rem;
+            font-size: 0.8rem;
+        }
+
+        .stats-bar .selected {
+            color: var(--brand-orange);
+            font-weight: 600;
+        }
+
+        .stats-bar .total {
+            color: var(--neutral-mid);
+        }
+
+        .filter-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: var(--brand-orange);
+            color: var(--white);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .no-results {
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--neutral-mid);
+            font-size: 0.875rem;
+        }
+
+        /* Buttons */
+        .btn-group-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--brand-orange) 0%, var(--brand-orange-dark) 100%);
+            color: var(--white);
+            padding: 0.625rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(239, 113, 54, 0.3);
+        }
+
+        .btn-danger-custom {
+            background: transparent;
+            color: #dc3545;
+            border: 1px solid #dc3545;
+            padding: 0.625rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-danger-custom:hover {
+            background: #dc3545;
+            color: var(--white);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.25);
+        }
+
+        .helper-text {
+            font-size: 0.8rem;
+            color: var(--neutral-mid);
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .helper-text i {
+            color: #ffc107;
+        }
+
+        /* Section Divider */
+        .section-divider {
+            height: 1px;
+            background: var(--border-light);
+            margin: 1.5rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                padding: 1.25rem 1.5rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.25rem;
+            }
+
+            .accordion-button {
+                padding: 1rem 1.25rem;
+                font-size: 0.95rem;
+            }
+
+            .accordion-body {
+                padding: 1.25rem;
+            }
+
+            .btn-group-actions {
+                flex-direction: column;
+            }
+
+            .btn-primary-custom,
+            .btn-danger-custom {
+                width: 100%;
+                justify-content: center;
+            }
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" defer></script>
 {% endblock %}
+
 {% block content %}
-    <div class="container my-4"> <!-- Reduced my-5 to my-4 -->
-        <h1 class="text-center">Change Assignments</h1> <!-- Removed mb-4 -->
-      
-        <div class="card mb-3"> <!-- Reduced mb-4 to mb-3 -->
-            <div class="card-header">
-                <h5>Update Assignments</h5>
-            </div>
-            <div class="card-body">
-                <form method="POST" action="/change_assignments">
-                    <input type="hidden" name="action" value="update_assignment">
-                    <div class="mb-3">
-                        <label for="user_id" class="form-label">Select Employee/Manager:</label>
-                        <select id="user_id" name="user_id" class="form-control" required>
-                            <option value="" selected disabled>Select a user</option>
-                            {% for user in users %}
-                            <option value="{{ user.id }}">{{ user.name }} ({{ user.role }})</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="client_ids" class="form-label">Assign Clients:</label>
-                        <select id="client_ids" name="client_ids[]" class="form-control" multiple required>
-                            <option value="" disabled>Select clients</option>
-                            {% for client in clients %}
-                            <option value="{{ client.id }}">{{ client.name }}</option>
-                            {% endfor %}
-                        </select>
-                        <small class="form-text text-muted">Hold Ctrl (Cmd on Mac) to select multiple clients.</small>
-                    </div>
-                    <div class="mb-3">
-                        <label for="project_ids" class="form-label">Assign Projects:</label>
-                        <select id="project_ids" name="project_ids[]" class="form-control" multiple required>
-                            <option value="" disabled>Select projects</option>
-                            {% for project in projects %}
-                            <option value="{{ project.id }}">{{ project.name }}</option>
-                            {% endfor %}
-                        </select>
-                        <small class="form-text text-muted">Hold Ctrl (Cmd on Mac) to select multiple projects.</small>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Update Assignments</button>
-                </form>
-            </div>
-        </div>
-        <div class="card mb-3"> <!-- Reduced mb-4 to mb-3 -->
-            <div class="card-header">
-                <h5>Delete Project</h5>
-            </div>
-            <div class="card-body">
-                <form method="POST" action="/change_assignments">
-                    <input type="hidden" name="action" value="delete_project">
-                    <div class="mb-3">
-                        <label for="project_id" class="form-label">Select Project:</label>
-                        <select id="project_id" name="project_id" class="form-control" required>
-                            <option value="" selected disabled>Select a project</option>
-                            {% for project in projects %}
-                            <option value="{{ project.id }}">{{ project.name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-danger">Delete Project</button>
-                </form>
-            </div>
-        </div>
-        <div class="card mb-3"> <!-- Reduced mb-4 to mb-3 -->
-            <div class="card-header">
-                <h5>Delete Client</h5>
-            </div>
-            <div class="card-body">
-                <form method="POST" action="/change_assignments">
-                    <input type="hidden" name="action" value="delete_client">
-                    <div class="mb-3">
-                        <label for="client_id" class="form-label">Select Client:</label>
-                        <select id="client_id" name="client_id" class="form-control" required>
-                            <option value="" selected disabled>Select a client</option>
-                            {% for client in clients %}
-                            <option value="{{ client.id }}">{{ client.name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-danger">Delete Client</button>
-                </form>
-            </div>
-        </div>
+<div class="page-container">
+    <!-- Compact Page Header -->
+    <div class="page-header">
+        <h1><i class="fas fa-users-cog"></i> Assignment Management</h1>
+        <p>Configure user access to clients and projects</p>
     </div>
+
+    <!-- Accordion Container -->
+    <div class="accordion" id="assignmentAccordion">
+       
+        <!-- Update Assignments Section -->
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headingUpdate">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapseUpdate" aria-expanded="true" aria-controls="collapseUpdate">
+                    <i class="fas fa-user-edit"></i>
+                    <span>Update Assignments</span>
+                </button>
+            </h2>
+            <div id="collapseUpdate" class="accordion-collapse collapse show"
+                 aria-labelledby="headingUpdate" data-bs-parent="#assignmentAccordion">
+                <div class="accordion-body">
+                    <form method="POST" action="/change_assignments" id="updateForm">
+                        <input type="hidden" name="action" value="update_assignment">
+                       
+                        <div class="mb-3">
+                            <label for="user_id" class="form-label">
+                                <i class="fas fa-user"></i> Select User
+                            </label>
+                            <select id="user_id" name="user_id" class="form-select" required>
+                                <option value="" selected disabled>Choose employee or manager...</option>
+                                {% for user in users %}
+                                <option value="{{ user.id }}">{{ user.name }} - {{ user.role }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="section-divider"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-building"></i> Assign Clients
+                            </label>
+                            <div class="search-wrapper">
+                                <i class="fas fa-search search-icon"></i>
+                                <input type="text" id="clientSearch" class="search-input"
+                                       placeholder="Search clients...">
+                            </div>
+                            <div class="multi-select-container" id="clientsContainer">
+                                {% for client in clients %}
+                                <div class="checkbox-item" data-name="{{ client.name|lower }}">
+                                    <input type="checkbox" name="client_ids[]"
+                                           value="{{ client.id }}" id="client_{{ client.id }}"
+                                           data-client-id="{{ client.id }}">
+                                    <label for="client_{{ client.id }}">{{ client.name }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div id="clientNoResults" class="no-results" style="display: none;">
+                                No clients found
+                            </div>
+                            <div class="stats-bar">
+                                <span class="selected"><span id="clientCount">0</span> selected</span>
+                                <span class="total"><span id="clientTotalCount">{{ clients|length }}</span> total</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-project-diagram"></i> Assign Projects
+                                <span id="projectFilterBadge" class="filter-badge" style="display: none;">
+                                    <i class="fas fa-filter"></i> Filtered by clients
+                                </span>
+                            </label>
+                            <div class="search-wrapper">
+                                <i class="fas fa-search search-icon"></i>
+                                <input type="text" id="projectSearch" class="search-input"
+                                       placeholder="Search projects...">
+                            </div>
+                            <div class="multi-select-container" id="projectsContainer">
+                                {% for project in projects %}
+                                <div class="checkbox-item"
+                                     data-name="{{ project.name|lower }}"
+                                     data-client-id="{{ project.client_id }}"
+                                     data-project-item>
+                                    <input type="checkbox" name="project_ids[]"
+                                           value="{{ project.id }}" id="project_{{ project.id }}">
+                                    <label for="project_{{ project.id }}">
+                                        {{ project.name }}
+                                        <small>({{ project.client_name }})</small>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div id="projectNoResults" class="no-results" style="display: none;">
+                                No projects found
+                            </div>
+                            <div class="stats-bar">
+                                <span class="selected"><span id="projectCount">0</span> selected</span>
+                                <span class="total">
+                                    <span id="projectVisibleCount">{{ projects|length }}</span> /
+                                    <span id="projectTotalCount">{{ projects|length }}</span> shown
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="btn-group-actions">
+                            <button type="submit" class="btn-primary-custom">
+                                <i class="fas fa-save"></i> Save Assignments
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Project Section -->
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headingProject">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapseProject" aria-expanded="false" aria-controls="collapseProject">
+                    <i class="fas fa-folder-minus"></i>
+                    <span>Delete Project</span>
+                </button>
+            </h2>
+            <div id="collapseProject" class="accordion-collapse collapse"
+                 aria-labelledby="headingProject" data-bs-parent="#assignmentAccordion">
+                <div class="accordion-body">
+                    <form method="POST" action="/change_assignments" onsubmit="return confirmDelete('project')">
+                        <input type="hidden" name="action" value="delete_project">
+                       
+                        <div class="mb-3">
+                            <label for="project_id" class="form-label">
+                                <i class="fas fa-project-diagram"></i> Select Project
+                            </label>
+                            <select id="project_id" name="project_id" class="form-select" required>
+                                <option value="" selected disabled>Choose a project to delete...</option>
+                                {% for project in projects %}
+                                <option value="{{ project.id }}">{{ project.name }} ({{ project.client_name }})</option>
+                                {% endfor %}
+                            </select>
+                            <div class="helper-text">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                This action is permanent and cannot be undone
+                            </div>
+                        </div>
+
+                        <div class="btn-group-actions">
+                            <button type="submit" class="btn-danger-custom">
+                                <i class="fas fa-trash-alt"></i> Delete Project
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Client Section -->
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headingClient">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapseClient" aria-expanded="false" aria-controls="collapseClient">
+                    <i class="fas fa-building"></i>
+                    <span>Delete Client</span>
+                </button>
+            </h2>
+            <div id="collapseClient" class="accordion-collapse collapse"
+                 aria-labelledby="headingClient" data-bs-parent="#assignmentAccordion">
+                <div class="accordion-body">
+                    <form method="POST" action="/change_assignments" onsubmit="return confirmDelete('client')">
+                        <input type="hidden" name="action" value="delete_client">
+                       
+                        <div class="mb-3">
+                            <label for="client_id" class="form-label">
+                                <i class="fas fa-building"></i> Select Client
+                            </label>
+                            <select id="client_id" name="client_id" class="form-select" required>
+                                <option value="" selected disabled>Choose a client to delete...</option>
+                                {% for client in clients %}
+                                <option value="{{ client.id }}">{{ client.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="helper-text">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                This action is permanent and cannot be undone
+                            </div>
+                        </div>
+
+                        <div class="btn-group-actions">
+                            <button type="submit" class="btn-danger-custom">
+                                <i class="fas fa-trash-alt"></i> Delete Client
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize elements
+        const clientCheckboxes = document.querySelectorAll('#clientsContainer input[type="checkbox"]');
+        const projectCheckboxes = document.querySelectorAll('#projectsContainer input[type="checkbox"]');
+        const clientCount = document.getElementById('clientCount');
+        const projectCount = document.getElementById('projectCount');
+        const projectVisibleCount = document.getElementById('projectVisibleCount');
+        const projectFilterBadge = document.getElementById('projectFilterBadge');
+        const clientSearch = document.getElementById('clientSearch');
+        const projectSearch = document.getElementById('projectSearch');
+        const clientNoResults = document.getElementById('clientNoResults');
+        const projectNoResults = document.getElementById('projectNoResults');
+        const clientsContainer = document.getElementById('clientsContainer');
+        const projectsContainer = document.getElementById('projectsContainer');
+
+        // Search functionality for clients
+        clientSearch.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            const items = clientsContainer.querySelectorAll('.checkbox-item');
+            let visibleCount = 0;
+
+            items.forEach(item => {
+                const name = item.getAttribute('data-name');
+                const matches = name.includes(searchTerm);
+                item.style.display = matches ? 'flex' : 'none';
+                if (matches) visibleCount++;
+            });
+
+            clientNoResults.style.display = visibleCount === 0 ? 'block' : 'none';
+            clientsContainer.style.display = visibleCount === 0 ? 'none' : 'block';
+        });
+
+        // Search functionality for projects
+        projectSearch.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            updateProjectVisibility(searchTerm);
+        });
+
+        // Update count for clients
+        clientCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                updateClientCount();
+                filterProjectsByClients();
+            });
+        });
+
+        // Update count for projects
+        projectCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                updateProjectCount();
+            });
+        });
+
+        // Cascading filter
+        function filterProjectsByClients() {
+            const selectedClientIds = Array.from(clientCheckboxes)
+                .filter(cb => cb.checked)
+                .map(cb => cb.getAttribute('data-client-id'));
+
+            const projectItems = projectsContainer.querySelectorAll('[data-project-item]');
+            let filteredCount = 0;
+
+            projectItems.forEach(item => {
+                const projectClientId = item.getAttribute('data-client-id');
+               
+                if (selectedClientIds.length === 0) {
+                    item.style.display = 'flex';
+                    item.classList.remove('filtered-out');
+                    filteredCount++;
+                } else {
+                    const shouldShow = selectedClientIds.includes(projectClientId);
+                    item.style.display = shouldShow ? 'flex' : 'none';
+                    if (shouldShow) {
+                        item.classList.remove('filtered-out');
+                        filteredCount++;
+                    } else {
+                        item.classList.add('filtered-out');
+                    }
+                }
+            });
+
+            projectVisibleCount.textContent = filteredCount;
+            projectFilterBadge.style.display = selectedClientIds.length > 0 ? 'inline-flex' : 'none';
+
+            const searchTerm = projectSearch.value.toLowerCase().trim();
+            if (searchTerm) {
+                updateProjectVisibility(searchTerm);
+            } else {
+                updateNoResultsVisibility();
+            }
+        }
+
+        function updateProjectVisibility(searchTerm) {
+            const projectItems = projectsContainer.querySelectorAll('[data-project-item]');
+            let visibleCount = 0;
+
+            projectItems.forEach(item => {
+                const isFilteredOut = item.classList.contains('filtered-out');
+               
+                if (!isFilteredOut) {
+                    const name = item.getAttribute('data-name');
+                    const matches = !searchTerm || name.includes(searchTerm);
+                    item.style.display = matches ? 'flex' : 'none';
+                    if (matches) visibleCount++;
+                }
+            });
+
+            projectVisibleCount.textContent = visibleCount;
+            updateNoResultsVisibility();
+        }
+
+        function updateNoResultsVisibility() {
+            const visibleItems = Array.from(projectsContainer.querySelectorAll('[data-project-item]'))
+                .filter(item => item.style.display !== 'none');
+           
+            projectNoResults.style.display = visibleItems.length === 0 ? 'block' : 'none';
+            projectsContainer.style.display = visibleItems.length === 0 ? 'none' : 'block';
+        }
+
+        function updateClientCount() {
+            const checked = document.querySelectorAll('#clientsContainer input[type="checkbox"]:checked').length;
+            clientCount.textContent = checked;
+        }
+
+        function updateProjectCount() {
+            const checked = document.querySelectorAll('#projectsContainer input[type="checkbox"]:checked').length;
+            projectCount.textContent = checked;
+        }
+
+        // Form validation
+        document.getElementById('updateForm').addEventListener('submit', function(e) {
+            const clientsChecked = document.querySelectorAll('#clientsContainer input[type="checkbox"]:checked').length;
+            const projectsChecked = document.querySelectorAll('#projectsContainer input[type="checkbox"]:checked').length;
+           
+            if (clientsChecked === 0 && projectsChecked === 0) {
+                e.preventDefault();
+                alert('Please select at least one client or project to assign.');
+                return false;
+            }
+        });
+
+        // Load user assignments
+        document.getElementById('user_id').addEventListener('change', function() {
+            const userId = this.value;
+            if (userId) {
+                loadUserAssignments(userId);
+            }
+        });
+
+        function loadUserAssignments(userId) {
+            fetch(`/get_user_assignments/${userId}`)
+                .then(response => response.json())
+                .then(data => {
+                    clientCheckboxes.forEach(cb => cb.checked = false);
+                    projectCheckboxes.forEach(cb => cb.checked = false);
+
+                    if (data.client_ids) {
+                        data.client_ids.forEach(clientId => {
+                            const checkbox = document.getElementById(`client_${clientId}`);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                    }
+
+                    if (data.project_ids) {
+                        data.project_ids.forEach(projectId => {
+                            const checkbox = document.getElementById(`project_${projectId}`);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                    }
+
+                    updateClientCount();
+                    updateProjectCount();
+                    filterProjectsByClients();
+                })
+                .catch(error => {
+                    console.error('Error loading user assignments:', error);
+                });
+        }
+    });
+
+    function confirmDelete(type) {
+        return confirm(`Are you sure you want to permanently delete this ${type}?\n\nThis action cannot be undone and may affect associated records.`);
+    }
+</script>
 {% endblock %}

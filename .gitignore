@@ -1,0 +1,19 @@
+# Flask session
+flask_session/
+
+# Database dumps
+*.sql
+
+# Logs
+logs/
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Excel files
+*.xlsx
+
+# Env
+.env

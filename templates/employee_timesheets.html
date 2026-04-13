@@ -1,61 +1,61 @@
 {% extends "base.html" %}
- 
+
 {% block title %}My Leaves{% endblock %}
- 
+
 {% block extra_head %}
- 
+
 <title>Your Timesheets</title>
 <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
- 
+
 <style>
     .container {
         margin-top: 10px;
     }
- 
+
     .card {
         margin-bottom: 20px;
     }
- 
+
     .btn-custom {
         background-color: #007bff;
         color: white;
     }
- 
+
     .btn-custom:hover {
         background-color: #0056b3;
     }
- 
+
     @keyframes fadeIn {
         0% {
             opacity: 0;
             transform: translateY(-20px);
         }
- 
+
         100% {
             opacity: 1;
             transform: translateY(0);
         }
     }
- 
+
     @keyframes slideIn {
         0% {
             opacity: 0;
             transform: translateX(-100%);
         }
- 
+
         100% {
             opacity: 1;
             transform: translateX(0);
         }
     }
- 
+
     .fade-in-container {
         animation: fadeIn 0.8s ease-in-out;
     }
- 
+
     .background-animate {
         position: absolute;
         top: 0;
@@ -67,19 +67,19 @@
         z-index: -1;
         animation: backgroundSlide 10s infinite alternate ease-in-out;
     }
- 
+
     @keyframes backgroundSlide {
         0% {
             background-position: 0% 50%;
         }
- 
+
         100% {
             background-position: 100% 50%;
         }
     }
 </style>
 {% endblock %}
- 
+
 </head>
 {% block content %}
 <div class="background-animate"></div>
@@ -93,7 +93,7 @@
                 <div class="alert alert-warning" role="alert">
                     <h4 class="alert-heading">Timesheet Resubmission Available</h4>
                     <p>HR has enabled you to submit timesheets for the following months:</p>
- 
+
                     {% for backfill in available_backfills %}
                     <div style="margin-bottom: 10px;">
                         <strong>{{ datetime(backfill.year, backfill.month, 1).strftime('%B %Y') }}</strong>
@@ -105,7 +105,7 @@
                     {% endfor %}
                 </div>
                 {% endif %}
- 
+
                 {% if not has_current_month_timesheet or current_month_rejected %}
                 <a href="{{ url_for('fill_timesheet') }}" class="btn btn-custom">
                     {% if current_month_rejected %}
@@ -125,7 +125,7 @@
             </div>
         </div>
     </div>
- 
+
     <!-- Drafted Timesheets Section -->
     <div class="card">
         <div class="card-body">
@@ -143,7 +143,7 @@
             </ul>
         </div>
     </div>
- 
+
     <!-- Submitted Timesheets Section -->
     <div class="card">
         <div class="card-body">
@@ -169,7 +169,7 @@
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
- 
+
 <!-- Flash Messages -->
 {% with messages = messages %}
 {% if messages %}

@@ -1,3 +1,4 @@
+
 from collections import defaultdict
 import uuid
 from flask import Flask, get_flashed_messages, render_template, redirect, send_file, session, url_for, flash, request, jsonify
@@ -9,7 +10,7 @@ from flask import abort
 from sqlalchemy import and_, case, extract, func, or_
 import logging
 from logging.handlers import RotatingFileHandler
-from flask_jwt_extended import JWTManager, create_access_token, jwt_required,get_jwt_identity
+from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
 from flask_jwt_extended import jwt_required
 from dateutil.relativedelta import relativedelta
 from calendar import monthrange
@@ -29,16 +30,16 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.events        import EVENT_JOB_EXECUTED, EVENT_JOB_ERROR
 from pathlib import Path
 import tempfile, pytz
-
 ###
 from flask import Flask, render_template, request, flash, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from collections import defaultdict
 from datetime import datetime
 ##
+
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your_secret_key_here'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:root@localhost/leave_db'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://acarsh_user:Acarsh%40123@127.0.0.1:3306/L_db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['MAIL_SERVER'] = 'smtp-mail.outlook.com'
 app.config['MAIL_PORT'] = 587
@@ -76,6 +77,7 @@ employee_reporting_managers = db.Table('employee_reporting_managers',
     db.Column('employee_id', db.Integer, db.ForeignKey('employee.id'), primary_key=True),
     db.Column('manager_id', db.Integer, db.ForeignKey('employee.id'), primary_key=True)
 )
+
 employee_skills = db.Table('employee_skills',
     db.Column('employee_id', db.Integer, db.ForeignKey('employee.id'), primary_key=True),
     db.Column('skill_id',    db.Integer, db.ForeignKey('skill.id'),    primary_key=True)
@@ -90,17 +92,18 @@ class Employee(db.Model, UserMixin):
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(255), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=True)
-    #Key Cloak
+     #Key Cloak
     keycloak_id = db.Column(db.String(255), unique=True, nullable=True)
     auth_provider = db.Column(db.String(50), default="local")
     #Key Cloak
     role = db.Column(db.String(50), nullable=False)
+    skills= db.Column(db.String(255), nullable=True)
     designation = db.Column(db.String(100))
     date_of_joining = db.Column(db.Date)
     leaves_taken = db.Column(db.Integer, default=0)
     region= db.Column(db.String(255), nullable=True)
-    reporting_manager_id = db.Column(db.Integer, db.ForeignKey('employee.id'))  
-    skills = db.relationship('Skill', secondary=employee_skills, backref='employees')
+    reporting_manager_id = db.Column(db.Integer, db.ForeignKey('employee.id')) 
+    skills = db.relationship('Skill', secondary=employee_skills, backref='employees') 
     reporting_manager = db.relationship('Employee', remote_side=[id], backref='subordinates')
     reporting_managers = db.relationship('Employee',
         secondary=employee_reporting_managers,
@@ -118,8 +121,13 @@ class Employee(db.Model, UserMixin):
         """Hashes the password."""
         self.password_hash = generate_password_hash(password)
 
+    # def check_password(self, password):
+    #     """Checks if the given password matches the hash."""
+    #     return check_password_hash(self.password_hash, password)
+    
     def check_password(self, password):
-        """Checks if the given password matches the hash."""
+        if self.password_hash is None:
+            return False
         return check_password_hash(self.password_hash, password)
     
     def generate_reset_token(self):
@@ -181,6 +189,7 @@ class Timesheet(db.Model):
     last_modified = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     def __repr__(self):
         return f"<Timesheet {self.date} - {self.employee.name}>"
+
 class BackfillPermission(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     employee_id = db.Column(db.Integer, db.ForeignKey('employee.id'), nullable=False)
@@ -203,9 +212,6 @@ class FinalizedMonthlyHours(db.Model):
 
     __table_args__ = (db.UniqueConstraint('employee_id', 'year', 'month', name='_emp_month_final_uc'),)
 
-
-
-###################################################
 class Client(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False, unique=True)
@@ -288,7 +294,7 @@ def _auto_approve_timesheets():
                         len(pending_ts), today.strftime("%B %Y"))
 
 def send_email(to, subject, template, **kwargs):
-    """Send dynamic emails using Flask-Mail."""
+    #"""Send dynamic emails using Flask-Mail."""
     msg = Message(subject, recipients=[to])
     msg.html = render_template(template, **kwargs)
     try:
@@ -305,16 +311,96 @@ def load_user(user_id):
 
 @app.route('/')
 def index():
-    return redirect(url_for('keycloak_login'))
+     return redirect(url_for('keycloak_login'))
 
-###;;okvc;avma;ovie;afa.
+# @app.route('/admin_panel', methods=['GET', 'POST'])
+# @login_required
+# def admin_panel():
+#     if current_user.role not in ['HR', 'Admin']:
+#         abort(403)
+#         flash("you cannot view this page", 'danger')
+        
+#     search_query = request.args.get('search', '').lower()
+
+#     if request.method == 'POST':
+#         name = request.form.get('name')
+#         email = request.form.get('email')
+#         role = request.form.get('role')
+#         region = request.form.get('Region')
+#         employee_id = request.form.get('employee_id')
+#         skills=request.form.get('skills')
+#         reporting_manager_ids = request.form.getlist('reporting_manager')
+#         email_pattern = r'^[\w\.-]+@[\w\.-]+\.\w+$'
+#         if not re.match(email_pattern, email):
+#             flash('Invalid email format.', 'danger')
+#             return redirect(url_for('admin_panel'))
+#         existing_user = Employee.query.filter(
+#             (Employee.email == email) | (Employee.employee_id == employee_id)
+#         ).first()
+#         if existing_user:
+#             flash('This email or Employee ID is already registered.', 'danger')
+#             return redirect(url_for('admin_panel'))
+#         reporting_managers = []
+#         if reporting_manager_ids:
+#             reporting_managers = Employee.query.filter(Employee.id.in_(reporting_manager_ids)).all()
+#             for mgr in reporting_managers:
+#                 if mgr.role not in ['Manager', 'R_Manager']:
+#                     flash('Invalid reporting manager selected.', 'danger')
+#                     return redirect(url_for('admin_panel'))
+#         new_user = Employee(
+#             name=name,
+#             email=email,
+#             role=role,
+#             region=region,
+#             employee_id=employee_id,
+#             skills=skills,
+#             reporting_managers=reporting_managers,
+#             date_of_joining=datetime.now()
+#         )
+#         new_user.generate_reset_token()
+#         try:
+#             db.session.add(new_user)
+#             db.session.commit()
+#             hardcoded_base_url = "https://aaram.adroitent.ai/" 
+#             reset_url = f"{hardcoded_base_url}{url_for('reset_password', token=new_user.password_reset_token)}"
+#             app.logger.info(f"Generated Reset URL: {reset_url}")
+#             try:
+#                 send_email(
+#                     to=new_user.email,
+#                     subject="Set Your Password",
+#                     template="emails/set_password.html",
+#                     user=new_user,
+#                     reset_url=reset_url
+#                 )
+#                 flash(f'Account created! A password setup email has been sent to {new_user.email}.', 'success')
+#             except Exception as e:
+#                 flash(f"Error sending password setup email: {e}", "danger")
+#                 app.logger.info(f"Error sending password setup email: {e}", "danger")
+#                 app.logger.error(f"Error sending email: {e}")
+#         except Exception as e:
+#             db.session.rollback()
+#             flash(f'Error creating account: {e}', 'danger')
+#             app.logger.info(f'Error creating account: {e}')
+#     if search_query:
+#         employees = Employee.query.filter(
+#             (Employee.name.ilike(f'%{search_query}%')) |
+#             (Employee.email.ilike(f'%{search_query}%')) |
+#             (Employee.role.ilike(f'%{search_query}%'))
+#         ).all()
+#     else:
+#         employees = Employee.query.all()
+#     employees.sort(key=lambda x: x.name.lower())
+#     roles = ['Manager', 'R_Manager']
+#     managers = Employee.query.filter(Employee.role.in_(roles)).all()
+#     messages = get_flashed_messages(with_categories=True)
+
+#     return render_template('admin_panel.html', messages=messages, employees=employees, managers=managers, search_query=search_query)
 
 @app.route('/admin_panel', methods=['GET', 'POST'])
 @login_required
 def admin_panel():
     if current_user.role not in ['HR', 'Admin']:
         abort(403)
-        flash("you cannot view this page", 'danger')
         
     search_query = request.args.get('search', '').lower()
 
@@ -324,18 +410,31 @@ def admin_panel():
         role = request.form.get('role')
         region = request.form.get('Region')
         employee_id = request.form.get('employee_id')
-        skills=request.form.get('skills')
         reporting_manager_ids = request.form.getlist('reporting_manager')
+
+        # ✅ FIXED: Convert skills string to Skill objects
+        skills_input = request.form.get('skills', '')
+        skill_names = [s.strip() for s in skills_input.split(',') if s.strip()]
+        skills = []
+        for skill_name in skill_names:
+            skill = Skill.query.filter_by(name=skill_name).first()
+            if not skill:
+                skill = Skill(name=skill_name)  # create if doesn't exist
+                db.session.add(skill)
+            skills.append(skill)
+
         email_pattern = r'^[\w\.-]+@[\w\.-]+\.\w+$'
         if not re.match(email_pattern, email):
             flash('Invalid email format.', 'danger')
             return redirect(url_for('admin_panel'))
+
         existing_user = Employee.query.filter(
             (Employee.email == email) | (Employee.employee_id == employee_id)
         ).first()
         if existing_user:
             flash('This email or Employee ID is already registered.', 'danger')
             return redirect(url_for('admin_panel'))
+
         reporting_managers = []
         if reporting_manager_ids:
             reporting_managers = Employee.query.filter(Employee.id.in_(reporting_manager_ids)).all()
@@ -343,21 +442,23 @@ def admin_panel():
                 if mgr.role not in ['Manager', 'R_Manager']:
                     flash('Invalid reporting manager selected.', 'danger')
                     return redirect(url_for('admin_panel'))
+
         new_user = Employee(
             name=name,
             email=email,
             role=role,
             region=region,
             employee_id=employee_id,
-            skills=skills,
-            reporting_managers=reporting_managers,
+            skills=skills,                        # ✅ FIXED: list of Skill objects
+            reporting_managers=reporting_managers, # ✅ list of Employee objects
             date_of_joining=datetime.now()
         )
-        new_user.generate_reset_token()
+        new_user.generate_reset_token()  # ✅ generates token before commit
+
         try:
             db.session.add(new_user)
             db.session.commit()
-            hardcoded_base_url =  "http://aaram.adroitent.ai:8000/" 
+            hardcoded_base_url = "https://aaram.adroitent.ai/"
             reset_url = f"{hardcoded_base_url}{url_for('reset_password', token=new_user.password_reset_token)}"
             app.logger.info(f"Generated Reset URL: {reset_url}")
             try:
@@ -371,12 +472,12 @@ def admin_panel():
                 flash(f'Account created! A password setup email has been sent to {new_user.email}.', 'success')
             except Exception as e:
                 flash(f"Error sending password setup email: {e}", "danger")
-                app.logger.info(f"Error sending password setup email: {e}", "danger")
                 app.logger.error(f"Error sending email: {e}")
         except Exception as e:
             db.session.rollback()
             flash(f'Error creating account: {e}', 'danger')
-            app.logger.info(f'Error creating account: {e}')
+            app.logger.error(f'Error creating account: {e}')
+
     if search_query:
         employees = Employee.query.filter(
             (Employee.name.ilike(f'%{search_query}%')) |
@@ -385,6 +486,7 @@ def admin_panel():
         ).all()
     else:
         employees = Employee.query.all()
+
     employees.sort(key=lambda x: x.name.lower())
     roles = ['Manager', 'R_Manager']
     managers = Employee.query.filter(Employee.role.in_(roles)).all()
@@ -392,62 +494,149 @@ def admin_panel():
 
     return render_template('admin_panel.html', messages=messages, employees=employees, managers=managers, search_query=search_query)
 
-###jflijseiflsevemlfjodvjdfl
+
+#updated#
+
+# @app.route('/edit_employee/<int:employee_id>', methods=['GET', 'POST'], endpoint='edit_employee_page')
+# @login_required
+# def edit_employee(employee_id):
+#     if current_user.role not in ['HR','Admin']:
+#         abort(403)
+#     employee = Employee.query.get(employee_id)
+#     if not employee:
+#         flash(f"No employee found with ID {employee_id}", "danger")
+#         return redirect(url_for('admin_panel'))
+    
+#     if request.method == 'POST':
+#         # Get the new employee ID from the form
+#         new_employee_id = request.form.get('employee_id', employee.employee_id)
+        
+#         # Check for duplicate employee_id if it has changed
+#         if new_employee_id != employee.employee_id:
+#             with db.session.no_autoflush:
+#                 existing_employee = Employee.query.filter_by(employee_id=new_employee_id).first()
+#                 if existing_employee:
+#                     flash('Employee ID already exists for another employee.', 'danger')
+#                     return redirect(url_for('edit_employee_page', employee_id=employee.id))
+        
+#         # Update the employee details
+#         employee.employee_id = new_employee_id
+#         employee.name = request.form.get('name', employee.name)
+#         employee.email = request.form.get('email', employee.email)
+#         employee.role = request.form.get('role', employee.role)
+#         employee.region = request.form.get('region', employee.region)
+#         employee.skills = request.form.get('skills', employee.skills)
+        
+#         # Update reporting managers if provided
+#         reporting_manager_ids = request.form.getlist('reporting_manager')
+#         if reporting_manager_ids:
+#             try:
+#                 reporting_manager_ids = [int(rid) for rid in reporting_manager_ids if rid != '']
+#             except Exception as e:
+#                 flash('Invalid reporting manager selection.', 'danger')
+#                 return redirect(url_for('edit_employee_page', employee_id=employee.id))
+#             employee.reporting_managers = Employee.query.filter(Employee.id.in_(reporting_manager_ids)).all()
+#         else:
+#             employee.reporting_managers = []
+        
+#         try:
+#             db.session.commit()
+#             flash(f"Employee {employee.name} updated successfully!", "success")
+#         except Exception as e:
+#             db.session.rollback()
+#             flash(f"Error updating employee: {e}", "danger")
+#         return redirect(url_for('admin_panel'))
+    
+#     roles = ['Manager', 'R_Manager']
+#     managers = Employee.query.filter(Employee.role.in_(roles)).all()
+#     return render_template('edit_employee.html', employee=employee, managers=managers)
 
 @app.route('/edit_employee/<int:employee_id>', methods=['GET', 'POST'], endpoint='edit_employee_page')
 @login_required
 def edit_employee(employee_id):
-    if current_user.role not in ['HR','Admin']:
+    if current_user.role not in ['HR', 'Admin']:
         abort(403)
+
     employee = Employee.query.get(employee_id)
     if not employee:
         flash(f"No employee found with ID {employee_id}", "danger")
         return redirect(url_for('admin_panel'))
-    
+
     if request.method == 'POST':
-        # Get the new employee ID from the form
-        new_employee_id = request.form.get('employee_id', employee.employee_id)
-        
-        # Check for duplicate employee_id if it has changed
-        if new_employee_id != employee.employee_id:
-            with db.session.no_autoflush:
-                existing_employee = Employee.query.filter_by(employee_id=new_employee_id).first()
-                if existing_employee:
-                    flash('Employee ID already exists for another employee.', 'danger')
-                    return redirect(url_for('edit_employee_page', employee_id=employee.id))
-        
-        # Update the employee details
-        employee.employee_id = new_employee_id
-        employee.name = request.form.get('name', employee.name)
-        employee.email = request.form.get('email', employee.email)
+        new_employee_id = request.form.get('employee_id', '').strip()
+
+        if new_employee_id != str(employee.employee_id):
+            existing_employee = Employee.query.filter_by(employee_id=new_employee_id).first()
+            if existing_employee and existing_employee.id != employee.id:
+                flash('Employee ID already exists for another employee.', 'danger')
+                return redirect(url_for('edit_employee_page', employee_id=employee.id))
+
+        employee.employee_id = new_employee_id if new_employee_id else employee.employee_id
+        employee.name = request.form.get('name', employee.name).strip()
+        employee.email = request.form.get('email', employee.email).strip()
         employee.role = request.form.get('role', employee.role)
         employee.region = request.form.get('region', employee.region)
-        employee.skills = request.form.get('skills', employee.skills)
-        
-        # Update reporting managers if provided
-        reporting_manager_ids = request.form.getlist('reporting_manager')
-        if reporting_manager_ids:
-            try:
-                reporting_manager_ids = [int(rid) for rid in reporting_manager_ids if rid != '']
-            except Exception as e:
-                flash('Invalid reporting manager selection.', 'danger')
-                return redirect(url_for('edit_employee_page', employee_id=employee.id))
-            employee.reporting_managers = Employee.query.filter(Employee.id.in_(reporting_manager_ids)).all()
+
+        # ✅ FIX 1: Skills is a relationship - parse string into Skill objects
+        skills_input = request.form.get('skills', '').strip()
+        if skills_input:
+            skill_names = [s.strip() for s in skills_input.split(',') if s.strip()]
+            new_skills = []
+            for skill_name in skill_names:
+                skill = Skill.query.filter_by(name=skill_name).first()
+                if not skill:
+                    skill = Skill(name=skill_name)
+                    db.session.add(skill)
+                new_skills.append(skill)
+            employee.skills.clear()
+            db.session.flush()
+            for skill in new_skills:
+                employee.skills.append(skill)
         else:
-            employee.reporting_managers = []
-        
+            employee.skills.clear()
+
+        # ✅ FIX 2: reporting_managers - use clear() and append() not direct assignment
+        reporting_manager_ids = request.form.getlist('reporting_manager')
+        try:
+            if reporting_manager_ids:
+                valid_ids = [int(rid) for rid in reporting_manager_ids if rid.strip() != '']
+                new_managers = Employee.query.filter(Employee.id.in_(valid_ids)).all()
+            else:
+                new_managers = []
+
+            employee.reporting_managers.clear()
+            db.session.flush()
+            for manager in new_managers:
+                employee.reporting_managers.append(manager)
+
+        except (ValueError, AttributeError) as e:
+            flash(f'Invalid reporting manager selection: {str(e)}', 'danger')
+            return redirect(url_for('edit_employee_page', employee_id=employee.id))
+
         try:
             db.session.commit()
             flash(f"Employee {employee.name} updated successfully!", "success")
         except Exception as e:
             db.session.rollback()
-            flash(f"Error updating employee: {e}", "danger")
-        return redirect(url_for('admin_panel'))
-    
-    roles = ['Manager', 'R_Manager']
-    managers = Employee.query.filter(Employee.role.in_(roles)).all()
-    return render_template('edit_employee.html', employee=employee, managers=managers)
+            flash(f"Error updating employee: {str(e)}", "danger")
+            return redirect(url_for('edit_employee_page', employee_id=employee.id))
 
+        return redirect(url_for('admin_panel'))
+
+    # GET
+    roles = ['Manager', 'R_Manager', 'Admin']
+    managers = Employee.query.filter(
+        Employee.role.in_(roles),
+        Employee.id != employee_id
+    ).all()
+
+    # ✅ FIX 3: Convert skills relationship to string for the template
+    skills_string = ', '.join([skill.name for skill in employee.skills])
+
+    return render_template('edit_employee.html',
+                           employee=employee,
+                           managers=managers,
+                           skills_string=skills_string)
 
 @app.route('/delete_employee/<int:employee_id>', methods=['POST'], endpoint='delete_employee')
 @login_required
@@ -531,6 +720,28 @@ def reset_password(token):
 
     return render_template('reset_password.html', employee=employee)
 
+def send_email_with_timeout(to, subject, template, timeout=5, **kwargs):
+    """Send email with timeout and proper error handling"""
+    try:
+        import socket
+        original_timeout = socket.getdefaulttimeout()
+        socket.setdefaulttimeout(timeout)
+        
+        send_email(
+            to=to,
+            subject=subject,
+            template=template,
+            **kwargs
+        )
+        return True, "Email sent successfully"
+    except (socket.timeout, socket.error) as e:
+        return False, f"Network error: {e}"
+    except Exception as e:
+        return False, f"Email error: {e}"
+    finally:
+        if 'original_timeout' in locals():
+            socket.setdefaulttimeout(original_timeout)
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
@@ -541,10 +752,13 @@ def login():
         if user and user.check_password(password):
             login_user(user)
             return redirect(url_for('dashboard'))
+
         else:
             flash('Login failed. Check your email or password.', 'login_danger')
+    
     messages = get_flashed_messages(with_categories=True)
     return render_template('login.html', messages=messages)
+
 @app.route('/forgot_password', methods=['GET', 'POST'])
 def forgot_password():
     if request.method == 'POST':
@@ -592,13 +806,6 @@ def dashboard():
     else:
         return render_template('admin_dashboard.html', user=current_user)
 # Route to logout
-# @app.route('/logout', methods=['POST'])
-# @login_required
-# def logout():
-#     logout_user()
-#     flash('You have been logged out.')
-#     return redirect(url_for('index'))
-
 @app.route('/logout', methods=['GET', 'POST'])
 @login_required
 def logout():
@@ -607,31 +814,33 @@ def logout():
     keycloak_logout_url = (
         f"{KEYCLOAK_URL}/realms/{KEYCLOAK_REALM}/protocol/openid-connect/logout"
         f"?client_id={KEYCLOAK_CLIENT_ID}"
-        f"&post_logout_redirect_uri=http://127.0.0.1:5000/"
+        f"&post_logout_redirect_uri=https://aaram.adroitent.ai/login/keycloak"  # Changed this line
     )
 
     return redirect(keycloak_logout_url)
+
 
 @app.route('/apply_leave', methods=['GET', 'POST'])
 @login_required
 def apply_leave():
     employee = current_user
-    client= None
+    client = None
     assigned_clients = [assignment.client for assignment in employee.client_assignments]
+    
     if request.method == 'POST':
         start_date = request.form.get('start_date')
         end_date = request.form.get('end_date')
         reason = request.form.get('reason')
         leave_type = request.form.get('leave_type')
-        client = request.form.get('client') if len(assigned_clients)>1 else (assigned_clients[0].name if assigned_clients else None)
+        client = request.form.get('client') if len(assigned_clients) > 1 else (assigned_clients[0].name if assigned_clients else None)
         
         try:
+            # Your existing validation code...
             MAX_REASON_LENGTH = 1000
             if len(reason) > MAX_REASON_LENGTH:
                 flash(f'Leave reason is too long. Please limit your explanation to {MAX_REASON_LENGTH} characters.', 'apply_leave_danger')
                 return redirect(url_for('apply_leave'))
             
-            # Parse the dates
             start_date_parsed = datetime.strptime(start_date, '%Y-%m-%d')
             end_date_parsed = datetime.strptime(end_date, '%Y-%m-%d')
             
@@ -649,6 +858,7 @@ def apply_leave():
             overlapping_leave = LeaveRequest.query.filter(
                 LeaveRequest.employee_id == employee.id,
                 LeaveRequest.start_date <= end_date_parsed,
+                LeaveRequest.client == client,
                 LeaveRequest.end_date >= start_date_parsed,
                 LeaveRequest.status != 'cancelled'
             ).first()
@@ -657,6 +867,7 @@ def apply_leave():
                 flash('You already have a leave request overlapping with these dates.', 'apply_leave_warning')
                 return redirect(url_for('apply_leave'))
             
+            # Create and save leave request first
             leave_request = LeaveRequest(
                 employee_id=employee.id,
                 leave_type=leave_type,
@@ -666,10 +877,14 @@ def apply_leave():
                 reason=reason
             )
             db.session.add(leave_request)
+            db.session.commit()
+            
             reporting_managers = employee.reporting_managers
+            email_success = True
+            
             if reporting_managers:
-                try:
-                    for mgr in reporting_managers:
+                for mgr in reporting_managers:
+                    try:
                         send_email(
                             to=mgr.email,
                             subject='New Leave Request Submitted',
@@ -678,18 +893,17 @@ def apply_leave():
                             employee=employee,
                             leave_request=leave_request
                         )
-                    db.session.commit()
+                    except Exception as e:
+                        print(f"Failed to send email to {mgr.email}: {e}")
+                        email_success = False
+                
+                if email_success:
                     flash('Leave request submitted successfully and notification sent to your reporting managers.', 'apply_leave_success')
-                except Exception as e:
-                    db.session.rollback()
-                    flash(f'Error sending notification emails: {e}', 'apply_leave_danger')
+                else:
+                    flash('Leave request submitted successfully, but some email notifications failed.', 'apply_leave_warning')
             else:
-                try:
-                    db.session.commit()
-                    flash('Leave request submitted, but no reporting manager found to notify.', 'apply_leave_warning')
-                except SQLAlchemyError as e:
-                    db.session.rollback()
-                    flash(f'Error saving leave request: {e}', 'apply_leave_danger')
+                flash('Leave request submitted, but no reporting manager found to notify.', 'apply_leave_warning')
+                
         except Exception as e:
             db.session.rollback()
             flash(f'An unexpected error occurred: {e}', 'apply_leave_danger')
@@ -707,8 +921,7 @@ def view_leaves():
             .all()
         )
         reporting_employee_ids = [emp.id for emp in reporting_employees]
-        reporting_employee_ids.append(current_user.id)
-       # Sort by Pending/Approved/Rejected AND most recent leave at the top
+        #reporting_employee_ids.append(current_user.id)
         leaves = LeaveRequest.query.filter(
             LeaveRequest.employee_id.in_(reporting_employee_ids)
         ).order_by(
@@ -718,38 +931,40 @@ def view_leaves():
                 (LeaveRequest.status == 'Rejected', 3),
                 else_=4
             ),
-            LeaveRequest.start_date.desc()  # Most recent first
+            LeaveRequest.start_date.desc()  
         ).all()
        
         return render_template('view_leaves.html', leaves=leaves, user=current_user)
     else:
-        # Sort employee's own leaves by most recent first
         leaves = LeaveRequest.query.filter_by(employee_id=current_user.id)\
                                    .order_by(LeaveRequest.start_date.desc()).all()
-        return render_template('view_employee_leaves.html', leaves=leaves, user=current_user)
- 
- 
+        return render_template('view_employee_leaves.html', leaves=leaves, user=current_user) 
 @app.route('/view_my_leaves')
 @login_required
 def view_my_leaves():
-    # Sort employee's leaves by most recent first
     leaves = LeaveRequest.query.filter_by(employee_id=current_user.id)\
                                .order_by(LeaveRequest.start_date.desc()).all()
     return render_template('view_employee_leaves.html', leaves=leaves, user=current_user)
- 
+
 @app.route('/approve_leave/<int:leave_id>', methods=['POST'])
 @login_required
 def approve_leave(leave_id):
     if current_user.role not in ['Manager', 'R_Manager']:
         flash('You do not have permission to approve leaves.', 'approve_leave_danger')
         return redirect(url_for('index'))
+    
     leave_request = LeaveRequest.query.get(leave_id)
     if not leave_request:
         flash('Leave request not found.', 'approve_leave_danger')
         return redirect(url_for('view_leaves'))
+    
+    # Update status first
     leave_request.status = 'Approved'
     db.session.commit()
     try:
+        import socket
+        socket.setdefaulttimeout(5)
+        
         send_email(
             to=leave_request.employee.email,
             subject='Leave Request Approved',
@@ -758,28 +973,39 @@ def approve_leave(leave_id):
             employee=leave_request.employee  
         )
         flash('Leave approved successfully, and notification sent!', 'approve_leave_success')
-    except Exception as e:
+    except (socket.timeout, socket.error, Exception) as e:
         print(f"Error sending email: {e}")
-        flash('Leave approved, but email notification could not be sent.', 'approve_leave_warning')
+        flash('Leave approved successfully, but email notification could not be sent due to network issues.', 'approve_leave_warning')
+    
     return redirect(url_for('view_leaves'))
+
 @app.route('/reject_leave/<int:leave_id>', methods=['POST'])
 @login_required
 def reject_leave(leave_id):
     if current_user.role not in ['Manager', 'R_Manager']:
         flash('You do not have permission to reject leaves.', 'reject_leave_danger')
         return redirect(url_for('view_leaves'))
+    
     leave_request = LeaveRequest.query.get(leave_id)
     if not leave_request:
         flash('Leave request not found.', 'danger')
         return redirect(url_for('view_leaves'))
+    
     rejection_reason = request.form.get('rejection_reason')
     if not rejection_reason:
         flash('Rejection reason is required.', 'danger')
         return redirect(url_for('view_leaves'))
+    
+    # Update status first
     leave_request.status = 'Rejected'
     leave_request.rejection_reason = rejection_reason
     db.session.commit()
+    
+    # Try to send email with timeout
     try:
+        import socket
+        socket.setdefaulttimeout(5)  # 5 second timeout
+        
         send_email(
             to=leave_request.employee.email,
             subject='Leave Request Rejected',
@@ -789,11 +1015,11 @@ def reject_leave(leave_id):
             rejection_reason=rejection_reason
         )
         flash('Leave rejected successfully, and notification sent!', 'reject_leave_success')
-    except Exception as e:
+    except (socket.timeout, socket.error, Exception) as e:
         print(f"Error sending email: {e}")
-        flash('Leave rejected, but email notification could not be sent.', 'reject_leave_warning')
+        flash('Leave rejected successfully, but email notification could not be sent due to network issues.', 'reject_leave_warning')
 
-    return redirect(url_for('view_leaves'))  
+    return redirect(url_for('view_leaves'))
 @app.route('/approved_leaves', methods=['GET'])
 @login_required
 def approved_leaves():
@@ -947,6 +1173,7 @@ def cancel_leave(leave_id):
         flash('An error occurred while cancelling the leave.', 'danger')
     
     return redirect(url_for('view_leaves'))
+
 @app.route('/employee_timesheets', methods=['GET'])
 @login_required
 def employee_timesheets():
@@ -962,7 +1189,7 @@ def employee_timesheets():
         month = ts.date.strftime('%B %Y')
         timesheets_by_month[month].append(ts)
         if (
-            month == datetime.now().strftime('%B %Y')
+            month == datetime.now().strftime('%B %Y') 
             and ts.status == 'Rejected'
         ):
             current_month_rejected = True
@@ -971,13 +1198,13 @@ def employee_timesheets():
         employee_id=current_user.id,
         is_active=True
     ).all()
- 
+
     has_current_month_timesheet = (
-        current_month in timesheets_by_month and
+        current_month in timesheets_by_month and 
         all(ts.status in ['Submitted', 'Pending'] for ts in timesheets_by_month[current_month])
     )
     messages=get_flashed_messages(with_categories=True)
-   
+    
     return render_template(
         'employee_timesheets.html',
         timesheets_by_month=timesheets_by_month,
@@ -992,15 +1219,18 @@ def employee_timesheets():
 ###########################################################################
     
 # Key Cloak
-KEYCLOAK_URL='http://3.108.139.110'
-KEYCLOAK_REALM='Adroitent'
-KEYCLOAK_CLIENT_ID='intraapps'
-KEYCLOAK_CLIENT_SECRET='7VtHOGsdixP4tBd0fXvFQwK7TLYmvq6U'
-KEYCLOAK_REDIRECT_URL='http://localhost:3000/api/auth/callback'
+# ✅ Make sure these are at the top of app.py
+KEYCLOAK_URL           = 'http://3.108.139.110'
+KEYCLOAK_REALM         = 'Adroitent'
+KEYCLOAK_CLIENT_ID     = 'intraapps'
+KEYCLOAK_CLIENT_SECRET= "7VtHOGsdixP4tBd0fXvFQwK7TLYmvq6U"
+KEYCLOAK_REDIRECT_URI  = 'https://aaram.adroitent.ai/auth/keycloak/callback'  # ✅ URI not URL
+
 @app.route('/login/keycloak')
 def keycloak_login():
-    redirect_uri = url_for('keycloak_callback', _external=True)
-
+    # redirect_uri = url_for('keycloak_callback', _external=True)
+    redirect_uri = "https://aaram.adroitent.ai/auth/keycloak/callback"
+    
     auth_url = (
         f"{KEYCLOAK_URL}/realms/{KEYCLOAK_REALM}/protocol/openid-connect/auth"
         f"?client_id={KEYCLOAK_CLIENT_ID}"
@@ -1011,11 +1241,15 @@ def keycloak_login():
 
     return redirect(auth_url)
 import requests
+###################
+##################
 @app.route('/auth/keycloak/callback')
 def keycloak_callback():
     code = request.args.get('code')
     if not code:
         abort(401)
+
+    redirect_uri = KEYCLOAK_REDIRECT_URI
 
     # Exchange code for token
     token_resp = requests.post(
@@ -1025,11 +1259,17 @@ def keycloak_callback():
             "client_id": KEYCLOAK_CLIENT_ID,
             "client_secret": KEYCLOAK_CLIENT_SECRET,
             "code": code,
-            "redirect_uri": url_for('keycloak_callback', _external=True)
+            "redirect_uri": redirect_uri
         }
     )
 
     token_data = token_resp.json()
+
+    # ✅ SAFETY CHECK
+    if "access_token" not in token_data:
+        print("TOKEN ERROR:", token_data)
+        return "Token failed", 400
+
     access_token = token_data["access_token"]
 
     # Get user info
@@ -1042,22 +1282,19 @@ def keycloak_callback():
     keycloak_id = userinfo.get("sub")
     name = userinfo.get("name")
 
-    # 🔑 Map to Employee table
     user = Employee.query.filter_by(email=email).first()
 
     if not user:
-        # First-time SSO user → create employee
         user = Employee(
             email=email,
             name=name,
             keycloak_id=keycloak_id,
             auth_provider="keycloak",
-            role="employee",  # default
+            role="employee",
             active=True
         )
         db.session.add(user)
     else:
-        # Existing user → link Keycloak
         user.keycloak_id = keycloak_id
         user.auth_provider = "keycloak"
 
@@ -1068,6 +1305,7 @@ def keycloak_callback():
 
     login_user(user)
     return redirect(url_for("dashboard"))
+
 
 #key Cloak
 @app.route('/fill_timesheet', methods=['GET', 'POST'])
@@ -1180,7 +1418,12 @@ def fill_timesheet(backfill_month=None, backfill_year=None):
                     remark = leave_data['remark']
                     read_only_hours = not leave_data['editable_hours']
                     read_only_remarks = not leave_data['editable_remarks']
-                elif date_obj in holiday_dates:
+                elif ts:
+                    hours = ts.hours_worked
+                    remark = ts.remarks
+                    read_only_hours = not ts.allow_editing
+                    read_only_remarks = not ts.allow_editing
+                elif date_obj in holiday_dates: 
                     hours = 0
                     remark = 'Holiday'
                 elif date_obj.weekday() >= 5:
@@ -1188,11 +1431,6 @@ def fill_timesheet(backfill_month=None, backfill_year=None):
                     remark = 'Saturday' if date_obj.weekday() == 5 else 'Sunday'
                     read_only_hours = False
                     read_only_remarks = False
-                elif ts:
-                    hours = ts.hours_worked
-                    remark = ts.remarks
-                    read_only_hours = not ts.allow_editing
-                    read_only_remarks = not ts.allow_editing
 
                 timesheet_data.append({
                     'date': date_obj.strftime('%d-%m-%Y'),
@@ -1296,8 +1534,6 @@ def fill_timesheet(backfill_month=None, backfill_year=None):
         is_backfill=is_backfill,
         user=current_user
     )
-###############################################  
-  
 @app.route('/view_timesheet/<string:month>', methods=['GET'])
 @login_required
 def view_timesheet(month):
@@ -1361,19 +1597,19 @@ def manager_timesheets():
         abort(403)
         flash('Only managers and HR can access this page.', 'danger')
         return redirect(url_for('index'))    
-    search_query = request.args.get('search', '').strip().lower()    
+    search_query = request.args.get('search', '').strip().lower()
     if current_user.role == 'Manager':
         employee_query = Employee.query.filter(
             Employee.reporting_managers.any(Employee.id == current_user.id)
         )
-    elif current_user.role in ['HR', 'R_Manager']:
+    else:
         employee_query = Employee.query
     if search_query:
         employee_query = employee_query.filter(
-            Employee.name.ilike(f"%{search_query}%")
-        )    
+            db.func.lower(Employee.name).ilike(f"{search_query}%")
+        )  
     page = request.args.get('page', 1, type=int)
-    per_page = 5
+    per_page = 30
     pagination = employee_query.paginate(page=page, per_page=per_page, error_out=False)
     employees = pagination.items
     return render_template(
@@ -1384,7 +1620,6 @@ def manager_timesheets():
         user= current_user,
         search_query=search_query
     )
-    
 @app.route('/view_employee_timesheets/<int:employee_id>', methods=['GET'])
 @login_required
 def view_employee_timesheets(employee_id):
@@ -1392,16 +1627,16 @@ def view_employee_timesheets(employee_id):
         abort(403)
         flash('Access restricted to Managers and HR.', 'danger')
         return redirect(url_for('index'))
- 
+    current_date = datetime.now()
     employee = Employee.query.get(employee_id)
     if not employee:
         flash('Employee not found.', 'danger')
         return redirect(url_for('manager_timesheets'))
- 
+
     if current_user.role == 'Manager' and current_user not in employee.reporting_managers:
         flash('Access restricted to the reporting manager of this employee.', 'danger')
         return redirect(url_for('manager_timesheets'))
- 
+
     timesheets = Timesheet.query.filter_by(employee_id=employee_id, is_draft=False).order_by(Timesheet.date).all()
     current_clients = {
         assn.client.name.strip()
@@ -1411,7 +1646,7 @@ def view_employee_timesheets(employee_id):
                      .filter(Client.is_active == True)
                      .all()
     }
- 
+
     current_projects = {
         assn.project.name.strip()
         for assn in EmployeeProjectAssignment.query
@@ -1420,60 +1655,69 @@ def view_employee_timesheets(employee_id):
                      .filter(Project.is_active == True)
                      .all()
     }
- 
+
     show_client_filter = len(current_clients) > 1
     show_project_filter = len(current_projects) > 1
     leave_requests = LeaveRequest.query.filter_by(employee_id=employee_id, status='Approved').order_by(LeaveRequest.start_date).all()
- 
+
     timesheets_by_month = defaultdict(list)
     leaves_by_month = defaultdict(list)
     monthly_leave_summary = defaultdict(int)
     total_hours_by_month = defaultdict(int)
- 
+    statuses_by_month = defaultdict(set)
+
     missing_months_with_resubmit = []
    
     if current_user.role == 'HR':
         current_date = datetime.now()
-       
+    doj = employee.date_of_joining
+ 
+    missing_months_with_resubmit = []
+   
+    if doj:
+        doj_start = doj.replace(day=1)
+ 
         for i in range(1, 7):
             check_month = current_date - relativedelta(months=i)
+            if check_month.replace(day=1).date() < doj_start:
+                continue
+ 
             month_str = check_month.strftime('%B %Y')
             month_start = check_month.replace(day=1)
             month_end = (month_start + relativedelta(months=1)) - timedelta(days=1)
-           
+ 
             month_timesheets = Timesheet.query.filter(
                 Timesheet.employee_id == employee_id,
                 Timesheet.date >= month_start,
                 Timesheet.date <= month_end,
                 Timesheet.is_draft == False
             ).count()
-           
+ 
             if month_timesheets == 0:
                 missing_months_with_resubmit.append({
                     'month_str': month_str,
                     'year': check_month.year,
                     'month_num': check_month.month
                 })
- 
     leave_info = {}
     for lr in leave_requests:
         month_str = lr.start_date.strftime('%B %Y')
         for i in range((lr.end_date - lr.start_date).days + 1):
             day = lr.start_date + timedelta(days=i)
             leave_info[(day, lr.client)] = lr.leave_type
- 
+
             leaves_by_month[month_str].append({
                 'date': day.strftime('%d-%m-%Y'),
                 'leave_type': lr.leave_type,
                 'client': lr.client if lr.client else 'N/A'
             })
             monthly_leave_summary[month_str] += 1
- 
+
     for ts in timesheets:
         month_str = ts.date.strftime('%B %Y')
         date_obj = ts.date
         client = ts.client if ts.client else 'N/A'
- 
+
         leave_key = (date_obj, client)
         if leave_key in leave_info:
             leave_type = leave_info[leave_key]
@@ -1486,7 +1730,7 @@ def view_employee_timesheets(employee_id):
         else:
             hours_worked = ts.hours_worked if ts.hours_worked is not None else 0
             remarks = ts.remarks if ts.remarks else ''
- 
+
         timesheets_by_month[month_str].append({
             'formatted_date': date_obj.strftime('%d-%m-%Y'),
             'employee_id': employee.employee_id,
@@ -1497,15 +1741,16 @@ def view_employee_timesheets(employee_id):
             'remarks': remarks
         })
         total_hours_by_month[month_str] += hours_worked
- 
+        statuses_by_month[month_str].add(ts.status)
+
     sorted_months = sorted(timesheets_by_month.keys(), key=lambda m: datetime.strptime(m, '%B %Y'), reverse=True)
     timesheet_data = timesheets_by_month
- 
+
     finalized_hours_by_month = {
         (f.year, f.month): f.finalized_hours
         for f in FinalizedMonthlyHours.query.filter_by(employee_id=employee.id).all()
     }
- 
+
     approved_hours_by_month = {
         month: finalized_hours_by_month.get((
             datetime.strptime(month, '%B %Y').year,
@@ -1513,7 +1758,7 @@ def view_employee_timesheets(employee_id):
         ), None)
         for month in sorted_months
     }
- 
+
     return render_template(
         'view_employee_timesheets.html',
         employee=employee,
@@ -1529,7 +1774,8 @@ def view_employee_timesheets(employee_id):
         show_project_filter=show_project_filter,
         current_clients=sorted(current_clients),
         current_projects=sorted(current_projects),
-        missing_months_with_resubmit=missing_months_with_resubmit
+        missing_months_with_resubmit=missing_months_with_resubmit,
+        statuses_by_month=statuses_by_month
     )
 @app.route('/enable_resubmission', methods=['POST'])
 @login_required
@@ -1561,77 +1807,6 @@ def enable_resubmission():
     flash(f'Resubmission enabled for {employee.name} for {month_str}', 'success')
     return redirect(url_for('view_employee_timesheets', employee_id=employee_id))
 
-
-#################################
-@app.route('/approved_hours/<int:employee_id>', methods=['GET'])
-@login_required
-def view_details(employee_id):
-    employee = Employee.query.get(employee_id)
-    if not employee:
-        flash('Employee not found.', 'danger')
-        return redirect(url_for('approved_hours_list'))
- 
-    # Optional: capture the 'month' query parameter if needed:
-    month_str = request.args.get('month')
- 
-    ts_entries = Timesheet.query.filter(
-        Timesheet.employee_id == employee_id,
-        Timesheet.is_draft == False,
-        Timesheet.status == 'Approved'
-    ).order_by(Timesheet.date).all()
- 
-    leave_requests = LeaveRequest.query.filter_by(
-        employee_id=employee_id,
-        status='Approved'
-    ).order_by(LeaveRequest.start_date).all()
- 
-    timesheets_by_month = defaultdict(list)
-    total_hours_by_month = defaultdict(float)
-    leaves_by_month = defaultdict(list)
- 
-    # Process leave requests per day
-    for lr in leave_requests:
-        month_label = lr.start_date.strftime('%B %Y')
-        for i in range((lr.end_date - lr.start_date).days + 1):
-            day = lr.start_date + timedelta(days=i)
-            leaves_by_month[month_label].append({
-                'date': day.strftime('%d-%m-%Y'),
-                'leave_type': lr.leave_type,
-                'client': lr.client or 'N/A'
-            })
- 
-    # Process timesheet entries per month
-    for ts in ts_entries:
-        month_label = ts.date.strftime('%B %Y')
-        timesheets_by_month[month_label].append({
-            'formatted_date': ts.date.strftime('%d-%m-%Y'),
-            'employee_id': employee.employee_id,
-            'employee_name': employee.name,
-            'client': ts.client or 'N/A',
-            'project': ts.project or 'N/A',
-            'hours_worked': ts.hours_worked or 0,
-            'remarks': ts.remarks or ''
-        })
-        total_hours_by_month[month_label] += ts.hours_worked or 0
- 
-    sorted_months = sorted(
-        timesheets_by_month.keys(),
-        key=lambda m: datetime.strptime(m, '%B %Y'),
-        reverse=True
-    )
- 
-    return render_template(
-        'view_details.html',
-        employee=employee,
-        user=current_user,
-        timesheets_by_month=timesheets_by_month,
-        total_hours_by_month=total_hours_by_month,
-        leaves_by_month=leaves_by_month,
-        sorted_months=sorted_months
-    )
-    
-    
-########################################################################
 @app.route('/download_timesheet/<int:employee_id>/<month>', methods=['GET'])
 @login_required
 def download_timesheet(employee_id, month):
@@ -1793,6 +1968,72 @@ def reject_timesheets(employee_id, month):
         flash(f"Error rejecting timesheets: {e}", 'reject_timesheets_danger')
 
     return redirect(url_for('pending_timesheets'))
+@app.route('/reject_approved_timesheets/<int:employee_id>/<string:month>', methods=['POST'])
+@login_required
+def reject_approved_timesheets(employee_id, month):
+    if current_user.role not in ['Manager', 'HR', 'R_Manager']:
+        abort(403)
+        flash('Only managers can perform this action.', 'reject_timesheets_danger')
+        return redirect(url_for('pending_timesheets'))
+    
+    try:
+        month_date = datetime.strptime(month, '%B %Y')
+        start_date = month_date.replace(day=1)
+        end_date = (start_date + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+        
+        timesheets = Timesheet.query.filter(
+            Timesheet.employee_id == employee_id,
+            Timesheet.date >= start_date,
+            Timesheet.date <= end_date,
+            Timesheet.status == 'Approved'
+        ).all()
+        
+        if not timesheets:
+            flash('No approved timesheets found for the selected month.', 'reject_timesheets_danger')
+            return redirect(url_for('pending_timesheets'))
+        
+        manager_remarks = request.form.get('manager_remarks', '').strip()
+        if not manager_remarks:
+            flash('Please provide a reason for rejecting the approved timesheets.', 'reject_timesheets_danger')
+            return redirect(url_for('pending_timesheets'))
+
+        for timesheet in timesheets:
+            timesheet.status = 'Rejected'
+            timesheet.manager_remarks = manager_remarks
+            timesheet.allow_editing = True
+        
+        db.session.commit()
+        flash(f"Approved timesheets for {month} have been rejected with reason: {manager_remarks}.", 'reject_timesheets_success')
+
+        employee = Employee.query.get(employee_id)
+        if employee and employee.email:
+            subject = f"Previously Approved Timesheet Rejected for {month}"
+            context = {
+                'employee': employee,
+                'month': month,
+                'manager_remarks': manager_remarks,
+                'timesheets': timesheets,
+                'timesheet': timesheets[0] if timesheets else None,
+                'was_previously_approved': True
+            }            
+            try:
+                send_email(
+                    to=employee.email,
+                    subject=subject,
+                    template='emails/timesheet_rejection.html',
+                    **context
+                )
+                print(f"Attempted to send rejection email to {employee.email} with subject: '{subject}'")
+            except Exception as email_error:
+                print(f"Error sending rejection email: {email_error}")
+        
+    except Exception as e:
+        print(f"Error in reject_approved_timesheets endpoint: {e}")
+        db.session.rollback()
+        flash(f"Error rejecting approved timesheets: {e}", 'reject_timesheets_danger')
+
+    return redirect(url_for('pending_timesheets'))
+
 @app.route('/pending_timesheets', methods=['GET'])
 @login_required
 def pending_timesheets():
@@ -1802,52 +2043,48 @@ def pending_timesheets():
         return redirect(url_for('dashboard'))
 
     if current_user.role == 'Manager':
-        all_employees = Employee.query.filter(
+        active_employees = Employee.query.filter(
             Employee.reporting_managers.any(Employee.id == current_user.id),
             Employee.active == True
         ).all()
+        deactivated_employees = Employee.query.filter(
+            Employee.reporting_managers.any(Employee.id == current_user.id),
+            Employee.active == False
+        ).all()
     else:
-        all_employees = Employee.query.filter(
-            Employee.active == True
-        )
+        active_employees = Employee.query.filter(Employee.active == True).all()
+        deactivated_employees = Employee.query.filter(Employee.active == False).all()
+
+    all_employees = []
+    IST = pytz.timezone('Asia/Kolkata')
+    current_date = datetime.now(IST)
+    start_current = datetime(current_date.year, current_date.month, 1)
+    end_current = (start_current.replace(day=28) + timedelta(days=4)).replace(day=1)
+
+    for emp in active_employees:
+        emp.is_deactivated = False
+        all_employees.append(emp)
+
+    for emp in deactivated_employees:
+        has_ts = Timesheet.query.filter(
+            Timesheet.employee_id == emp.id,
+            Timesheet.date >= start_current,
+            Timesheet.date < end_current
+        ).first()
+        if has_ts:
+            emp.is_deactivated = True
+            all_employees.append(emp)
 
     if not all_employees:
         flash('No employees found in the system.', 'pending_ts_warning')
         return render_template('pending_timesheets.html', employees_needing_timesheets=[], employees_with_submissions=[])
 
     all_employee_ids = [e.id for e in all_employees]
-    IST = pytz.timezone('Asia/Kolkata')
-    current_date = datetime.now(IST)
-    start_current = datetime(current_date.year, current_date.month, 1)
-    end_current = (start_current.replace(day=28) + timedelta(days=4)).replace(day=1)
+    
     flag_path = FLAG_DIR / f"auto_approved_{current_date:%Y_%m}.flag"
     if flag_path.exists() and not session.get("auto_notice_seen"):
         flash("All pending non-draft timesheets for this month were auto-approved on the 5th.", "info")
         session["auto_notice_seen"] = True
-
-    # flag_path = f"/tmp/auto_approved_{current_date.strftime('%Y_%m')}.flag"
-    # pending_ts=[]
-    # if current_date.day == 5 and not os.path.exists(flag_path):
-    #     print(f"[AUTO-APPROVAL] Running for {current_date.strftime('%B %Y')}")
-    #     pending_ts = Timesheet.query.filter(
-    #         Timesheet.employee_id.in_(all_employee_ids),
-    #         Timesheet.date >= start_current,
-    #         Timesheet.date < end_current,
-    #         Timesheet.status == 'Pending',
-    #         Timesheet.is_draft == False,
-    #         Timesheet.remarks != 'Leave'
-    #     ).all()
-
-    # for ts in pending_ts:
-    #     ts.status = 'Approved'
-    # try:
-    #     db.session.commit()
-    #     with open(flag_path, 'w') as f:
-    #         f.write('done')
-    #     flash("All pending (non-draft) working timesheets for the current month have been automatically approved.", "pending_ts_success")
-    # except Exception as e:
-    #     db.session.rollback()
-    #     flash(f"Error during auto-approval: {e}", "pending_ts_danger")
 
     holidays = Holiday.query.filter(
         Holiday.date >= start_current.date(),
@@ -1875,12 +2112,15 @@ def pending_timesheets():
     num_days = monthrange(current_date.year, current_date.month)[1]
 
     for employee in all_employees:
+
         submitted_days = Timesheet.query.filter(
             Timesheet.employee_id == employee.id,
             Timesheet.date >= start_current,
             Timesheet.date < end_current,
-            Timesheet.is_draft == False
-        ).with_entities(Timesheet.date).all()
+            Timesheet.is_draft == False,
+            Timesheet.status.in_(['Pending', 'Approved', 'Rejected'])
+        ).with_entities(Timesheet.date, Timesheet.status).all()
+
         submitted_dates = {ts.date for ts in submitted_days}
 
         required_dates = set()
@@ -1899,24 +2139,31 @@ def pending_timesheets():
             required_dates.add(date_obj)
 
         if required_dates.issubset(submitted_dates):
-            last_ts = Timesheet.query.filter(
+            all_ts = Timesheet.query.filter(
                 Timesheet.employee_id == employee.id,
                 Timesheet.date >= start_current,
                 Timesheet.date < end_current,
                 Timesheet.is_draft == False,
+                Timesheet.status.in_(['Pending', 'Approved', 'Rejected']),
                 Timesheet.remarks != 'Leave'
-            ).order_by(Timesheet.last_modified.desc()).first()
-
-            employees_with_submissions.append({
-                'employee': employee,
-                'last_submission_date': last_ts.last_modified if last_ts else None,
-                'statuses': {last_ts.status} if last_ts else set(),
-                'manager_remarks': last_ts.manager_remarks if last_ts and last_ts.status == 'Rejected' else None
-            })
-            employees_with_submissions.sort(key=lambda x: x['last_submission_date'] or datetime.min, reverse=True)
+            ).order_by(Timesheet.last_modified.desc()).all()
+            
+            if all_ts:
+                statuses = {ts.status for ts in all_ts}
+                latest_ts = all_ts[0]
+                
+                employees_with_submissions.append({
+                    'employee': employee,
+                    'last_submission_date': latest_ts.last_modified,
+                    'statuses': statuses,
+                    'manager_remarks': latest_ts.manager_remarks if latest_ts.status == 'Rejected' else None,
+                    'has_pending': 'Pending' in statuses,
+                    'has_approved': 'Approved' in statuses,
+                    'month': current_date.strftime('%B %Y')
+                })
         else:
             employees_needing_timesheets.append(employee)
-
+    employees_with_submissions.sort(key=lambda x: x['last_submission_date'] or datetime.min, reverse=True)
     messages = get_flashed_messages(with_categories=True)
 
     return render_template(
@@ -1957,54 +2204,53 @@ def fetch_dropdown_data():
     clients = Client.query.filter_by(is_active=True).all()
     projects = Project.query.filter_by(is_active=True).join(Client).all()
     return employees, clients, projects
-
 @app.route('/update_project_name', methods=['POST'])
 @login_required
 def update_project_name():
     if current_user.role not in ['Manager', 'HR']:
         abort(403)
-
+ 
     project_id = request.form.get('project_id')
     new_name = request.form.get('project_name', '').strip()
-
+ 
     if not new_name:
         flash('Project name cannot be empty.', 'danger')
         return redirect(url_for('manage_assignments'))
-
+ 
     project = Project.query.get(project_id)
     if not project:
         flash('Project not found.', 'danger')
         return redirect(url_for('manage_assignments'))
-
+ 
     project.name = new_name
     db.session.commit()
     flash('Project name updated successfully.', 'success')
     return redirect(url_for('manage_assignments'))
-
+ 
 @app.route('/update_client_name', methods=['POST'])
 @login_required
 def update_client_name():
     if current_user.role not in ['Manager', 'HR']:
         abort(403)
-
+ 
     client_id = request.form.get('client_id')
     newclient_name = request.form.get('client_name', '').strip()
-
+ 
     if not newclient_name:
         flash('Project name cannot be empty.', 'danger')
         return redirect(url_for('manage_assignments'))
-
+ 
     client = Client.query.get(client_id)
     if not client:
         flash('Client not found.', 'danger')
         return redirect(url_for('manage_assignments'))
-
+ 
     client.name = newclient_name
     db.session.commit()
     flash('Client name updated successfully.', 'success')
     return redirect(url_for('manage_assignments'))
-
-
+ 
+ 
 @app.route('/manage_assignments', methods=['GET', 'POST'])
 @login_required
 def manage_assignments():
@@ -2013,20 +2259,20 @@ def manage_assignments():
         abort(403)
         flash('Access restricted to managers and HR.', 'danger')
         return redirect(url_for('index'))
-    
+   
     if request.method == 'POST':
         action = request.form.get('action')
         user_id = request.form.get('user_id')
-        
+       
         if not user_id:
             flash('Please select an employee/manager.', 'error')
             return redirect(url_for('manage_assignments'))
-            
+           
         user = Employee.query.get(user_id)
         if not user:
             flash('Selected user not found.', 'error')
             return redirect(url_for('manage_assignments'))
-        
+       
         if action == 'assign_client':
             client_ids = request.form.getlist('client_ids[]')
             if not client_ids:
@@ -2048,7 +2294,7 @@ def manage_assignments():
                     flash(f"Assigned {user.name} to {assigned_count} client(s) successfully.", 'success')
                 else:
                     flash("No new clients were assigned (they may already be assigned or inactive).", 'info')
-        
+       
         elif action == 'delete_client':
             client_ids = request.form.getlist('client_ids[]')
             if not client_ids:
@@ -2067,7 +2313,7 @@ def manage_assignments():
                     flash(f"Removed {deleted_count} client(s) from {user.name} successfully.", 'success')
                 else:
                     flash("No client assignments were found to remove.", 'info')
-        
+       
         elif action == 'assign_project':
             project_ids = request.form.getlist('project_ids[]')
             if not project_ids:
@@ -2089,7 +2335,7 @@ def manage_assignments():
                     flash(f"Assigned {user.name} to {assigned_count} project(s) successfully.", 'success')
                 else:
                     flash("No new projects were assigned (they may already be assigned or inactive).", 'info')
-        
+       
         elif action == 'delete_project':
             project_ids = request.form.getlist('project_ids[]')
             if not project_ids:
@@ -2108,20 +2354,20 @@ def manage_assignments():
                     flash(f"Removed {deleted_count} project(s) from {user.name} successfully.", 'success')
                 else:
                     flash("No project assignments were found to remove.", 'info')
-    
+   
     # Get active users, clients, and projects
     users = Employee.query.filter(
         Employee.role.in_(['Employee', 'Manager']),
         Employee.active == True
     ).all()
-    
+   
     clients = Client.query.filter_by(is_active=True).all()
     projects = Project.query.filter_by(is_active=True).all()
-
-    return render_template('manage_assignments.html', 
-                         users=users, 
-                         clients=clients, 
-                         projects=projects, 
+ 
+    return render_template('manage_assignments.html',
+                         users=users,
+                         clients=clients,
+                         projects=projects,
                          user=current_user)
 def filter_active_assignments(assignments):
     if not assignments:
@@ -2130,7 +2376,6 @@ def filter_active_assignments(assignments):
         assignment for assignment in assignments
         if assignment.employee and assignment.employee.active
     ]
-    
 @app.route('/assignments-dashboard', methods=['GET'])
 def assignments_dashboard():
     clients = Client.query.options(
@@ -2144,7 +2389,6 @@ def assignments_dashboard():
             project.employee_assignments = filter_active_assignments(project.employee_assignments)
 
     return render_template('assignments_dashboard.html', clients=clients, user=current_user)
-
 
 @app.route('/employee-client-assignments', methods=['GET'])
 @login_required
@@ -2315,7 +2559,16 @@ def manage_holidays():
             flash(f"Error adding holiday: {e}", 'danger')
 
     holidays = Holiday.query.order_by(Holiday.date).all()
-    return render_template('manage_holidays.html', holidays=holidays, user= current_user)
+    holidays_by_year = defaultdict(list)
+    for h in holidays:
+        holidays_by_year[h.date.year].append(h)
+    years = sorted(holidays_by_year.keys(), reverse=True)
+
+    return render_template('manage_holidays.html',
+                           holidays=holidays,
+                           holidays_by_year=holidays_by_year,
+                           years=years,
+                           user=current_user)
 @app.route('/delete_holiday/<int:holiday_id>', methods=['POST'])
 @login_required
 def delete_holiday(holiday_id):
@@ -2345,14 +2598,11 @@ def delete_holiday(holiday_id):
         flash(f"Error deleting holiday: {e}", 'danger')
 
     return redirect(url_for('manage_holidays'))
-###################################################################################################################
-
 @app.route('/set_approved_hours', methods=['GET', 'POST'])
 @login_required
 def set_approved_hours():
     if current_user.role == ['R_Manager','HR']:
-     abort(403)
-    
+        abort(403)
     month_str = request.args.get('month', datetime.now().strftime('%Y-%m'))
     try:
         month_date = datetime.strptime(month_str, '%Y-%m')
@@ -2363,30 +2613,15 @@ def set_approved_hours():
     year, month = month_date.year, month_date.month
     filter_mode = request.args.get('filter', 'all')
     current_month = datetime.now().strftime('%B %Y')
-
     employees = Employee.query.filter(Employee.active == True).all()
-
-    # Attach assigned clients and projects to each employee
-    for emp in employees:
-        client_assignments = EmployeeClientAssignment.query.filter_by(employee_id=emp.id).all()
-        
-        # ✅ FIXED: Avoid AttributeError by checking if assignment.client is not None
-        emp.clients = [assignment.client.name for assignment in client_assignments if assignment.client]
-
-        project_assignments = EmployeeProjectAssignment.query.filter_by(employee_id=emp.id).all()
-        
-        # ✅ FIXED: Avoid AttributeError by checking if assignment.project is not None
-        emp.projects = [assignment.project.name for assignment in project_assignments if assignment.project]
-
     finalized_map = {
-        f.employee_id: f.finalized_hours
+        (f.employee_id): f.finalized_hours
         for f in FinalizedMonthlyHours.query.filter_by(year=year, month=month).all()
     }
-
     start_date = datetime(year, month, 1)
     end_date = (start_date.replace(day=28) + timedelta(days=4)).replace(day=1)
-
     total_map = {}
+
     for emp in employees:
         timesheets = Timesheet.query.filter_by(employee_id=emp.id, is_draft=False)\
                         .filter(Timesheet.date >= start_date, Timesheet.date < end_date).all()
@@ -2405,6 +2640,7 @@ def set_approved_hours():
         employees = [e for e in employees if e.id in manual_ids]
     elif filter_mode == 'auto':
         employees = [e for e in employees if e.id in auto_ids]
+
 
     if request.method == 'POST':
         for emp in employees:
@@ -2447,11 +2683,8 @@ def set_approved_hours():
         month_date=month_date,
         calculated_hours=total_map,
         finalized_hours=finalized_map,
-        filter_mode=filter_mode,
-        selected_clients={},        
-        selected_projects={}        
+        filter_mode=filter_mode
     )
-
 
 scheduler.add_job(
     _auto_approve_timesheets,
@@ -2464,8 +2697,6 @@ scheduler.add_job(
     replace_existing=True,
 )
 
-
-##################################################################
 @app.route('/api/token', methods=['POST'])
 def get_token():
     data = request.json
@@ -2508,7 +2739,7 @@ def clients_and_projects():
 def timesheets_monthly_summary():
     year = request.args.get("year", type=int)
     month = request.args.get("month", type=int)
-    
+
     if not (year and month):
         first = date.today().replace(day=1)
         prev = first - relativedelta(months=1)
@@ -2517,6 +2748,7 @@ def timesheets_monthly_summary():
     first_day = date(year, month, 1)
     last_day = first_day + relativedelta(months=1) - timedelta(days=1)
 
+    # Timesheet hours grouped
     ts_data = db.session.query(
         Timesheet.employee_id,
         Timesheet.client,
@@ -2538,9 +2770,17 @@ def timesheets_monthly_summary():
         client_project_hours[eid][client]["total_hours"] += float(hours)
         client_project_hours[eid][client]["projects"][project] += float(hours)
 
+    # Finalized monthly hours
+    finalized_hours_map = {
+        f.employee_id: f.finalized_hours
+        for f in FinalizedMonthlyHours.query.filter_by(year=year, month=month).all()
+    }
+
+    # Leave data
     leave_days_totals = defaultdict(float)
     leave_dates_map = defaultdict(list)
     leave_periods_map = defaultdict(list)
+    DATE_FMT = "%d-%m-%Y"
 
     leave_reqs = LeaveRequest.query.filter(
         LeaveRequest.status == "Approved",
@@ -2554,19 +2794,16 @@ def timesheets_monthly_summary():
         )
     ).all()
 
-    DATE_FMT = "%d-%m-%Y"
     for lr in leave_reqs:
         start = max(lr.start_date, first_day)
         end = min(lr.end_date, last_day)
-
         leave_periods_map[lr.employee_id].append({
             "start_date": lr.start_date.strftime(DATE_FMT),
             "end_date": lr.end_date.strftime(DATE_FMT),
         })
-
         for i in range((end - start).days + 1):
-            day = start + timedelta(days=i)
-            fmt = day.strftime(DATE_FMT)
+            d = start + timedelta(days=i)
+            fmt = d.strftime(DATE_FMT)
             if lr.leave_type == "Half Day leave":
                 leave_days_totals[lr.employee_id] += 0.5
                 leave_dates_map[lr.employee_id].append(f"{fmt} (½)")
@@ -2574,6 +2811,7 @@ def timesheets_monthly_summary():
                 leave_days_totals[lr.employee_id] += 1
                 leave_dates_map[lr.employee_id].append(fmt)
 
+    # Fallback raw totals
     total_hours_sub = db.session.query(
         Timesheet.employee_id.label("eid"),
         func.sum(func.coalesce(Timesheet.hours_worked, 0)).label("total_hours")
@@ -2586,7 +2824,7 @@ def timesheets_monthly_summary():
         Employee.id.label("eid"),
         Employee.employee_id.label("emp_code"),
         Employee.name,
-        func.coalesce(total_hours_sub.c.total_hours, 0).label("total_hours")
+        func.coalesce(total_hours_sub.c.total_hours, 0).label("raw_hours")
     ).outerjoin(total_hours_sub, total_hours_sub.c.eid == Employee.id).all()
 
     payload = {
@@ -2597,21 +2835,33 @@ def timesheets_monthly_summary():
 
     for r in rows:
         emp_clients = []
+        single_client_project = (
+            r.eid in client_project_hours and
+            len(client_project_hours[r.eid]) == 1 and
+            len(list(client_project_hours[r.eid].values())[0]["projects"]) == 1
+        )
+        emp_finalized = finalized_hours_map.get(r.eid)
+        total_hours = emp_finalized if single_client_project and emp_finalized is not None else float(r.raw_hours)
+
         if r.eid in client_project_hours:
             for client_name, info in client_project_hours[r.eid].items():
-                for project_name, hours in info["projects"].items():
+                for project_name, actual_hours in info["projects"].items():
+                    if emp_finalized is not None and single_client_project:
+                        project_hours = float(emp_finalized)
+                    else:
+                        project_hours = actual_hours
                     emp_clients.append({
                         "name": client_name,
                         "project": {
                             "name": project_name,
-                            "working_hours": hours
+                            "working_hours": project_hours
                         }
                     })
 
         payload["employees"].append({
             "employee_id": r.emp_code,
             "employee_name": r.name,
-            "total_hours": float(r.total_hours),
+            "total_hours": total_hours,
             "clients": emp_clients,
             "leave_days": leave_days_totals.get(r.eid, 0.0),
             "leave_periods": leave_periods_map.get(r.eid, []),
@@ -2619,8 +2869,67 @@ def timesheets_monthly_summary():
         })
 
     return jsonify(payload)
+@app.route('/api/timesheets_monthly_records', methods=['GET'])
+@jwt_required()
+def timesheets_monthly_records():
+    year  = request.args.get("year",  type=int)
+    month = request.args.get("month", type=int)
 
+    if not (year and month):
+        first_of_this_month = date.today().replace(day=1)
+        prev_month_start    = first_of_this_month - relativedelta(months=1)
+        year, month         = prev_month_start.year, prev_month_start.month
+
+    first_day = date(year, month, 1)
+    last_day  = first_day + relativedelta(months=1) - timedelta(days=1)
+
+    rows = (
+        db.session.query(
+            Timesheet.employee_id,
+            Employee.employee_id.label("emp_code"),
+            Employee.name.label("emp_name"),
+            Timesheet.date,
+            Timesheet.client,
+            Timesheet.project,
+            Timesheet.hours_worked,
+            Timesheet.remarks,
+        )
+        .join(Employee, Employee.id == Timesheet.employee_id)
+        .filter(
+            Timesheet.is_draft.is_(False),
+            Timesheet.date.between(first_day, last_day),
+        )
+        .order_by(Employee.employee_id.asc(), Timesheet.date.asc(), Timesheet.id.asc())
+        .all()
+    )
+    payload = {
+        "year":   year,
+        "month":  month,
+        "employees": []
+    }
+
+    emp_map = {}
+
+    for r in rows:
+        if r.employee_id not in emp_map:
+            emp_block = {
+                "employee_id":  r.emp_code,
+                "employee_name": r.emp_name,
+                "timesheets": []
+            }
+            emp_map[r.employee_id] = emp_block
+            payload["employees"].append(emp_block)
+
+        emp_map[r.employee_id]["timesheets"].append({
+            "date":         r.date.strftime("%Y-%m-%d"),
+            "client":       r.client   or "Unspecified Client",
+            "project":      r.project  or "Unspecified Project",
+            "hours_worked": r.hours_worked or 0.0,
+            "remarks":      r.remarks  or ""
+        })
+
+    return jsonify(payload)
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(debug=False)

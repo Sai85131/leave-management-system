@@ -1,224 +1,1132 @@
 {% extends "base.html" %}
 {% block title %}Pending Timesheets{% endblock %}
-
 {% block extra_head %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 <style>
-    .search-bar {
-        width: 100%;
-        max-width: 400px;
-        margin: 20px auto;
-        display: block;
-        padding: 10px;
-        font-size: 16px;
-        border-radius: 5px;
-        border: 1px solid #ccc;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    :root {
+        --brand-primary: #f97316;
+        --brand-secondary: #fb923c;
+        --brand-accent: #fed7aa;
+        --brand-light: #fff7ed;
+        --success: #10b981;
+        --success-light: #d1fae5;
+        --warning: #f59e0b;
+        --warning-light: #fef3c7;
+        --danger: #ef4444;
+        --danger-light: #fee2e2;
+        --info: #2563eb;
+        --info-light: #dbeafe;
+        --gray-50: #f9f9f9;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-400: #9ca3af;
+        --gray-500: #6b7280;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-800: #1f2937;
+        --bg-primary: #fcfcfc;
+        --bg-secondary: #fefefe;
+        --surface: #ffffff;
+        --surface-hover: #fdfdfd;
+        --border: #ddd;
+        --border-focus: var(--brand-primary);
+        --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        --shadow-lg: 2px 0 5px rgba(0, 0, 0, 0.1);
+        --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        --radius-sm: 4px;
+        --radius-md: 6px;
+        --radius-lg: 8px;
+        --radius-xl: 12px;
+        --radius-full: 9999px;
+        --font-display: 'Segoe UI', sans-serif;
+        --font-body: 'Segoe UI', sans-serif;
     }
 
-    .table-wrapper {
-        max-width: 95%;
+    body {
+        font-family: var(--font-body);
+        background-color: var(--bg-primary);
+        color: var(--gray-700);
+        line-height: 1.6;
+        margin: 0;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* WIDER Main Container */
+    .timesheet-container {
+        background: var(--bg-primary);
+        min-height: calc(100vh - 60px);
+        padding: 15px;
+    }
+
+    .content-wrapper {
+        max-width: 1600px; /* INCREASED from 1400px */
         margin: 0 auto;
     }
 
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-bottom: 30px;
-        background-color: #fff;
-        border-radius: 8px;
+    /* Compact header */
+    .page-header {
+        text-align: center;
+        margin-bottom: 20px;
+        padding: 15px 0;
+    }
+
+    .page-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 0;
+        background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* WIDER Stats Bar */
+    .stats-bar {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr); /* Fixed 3 columns */
+        gap: 15px;
+        margin-bottom: 20px;
+        max-width: 1200px; /* INCREASED from 900px */
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .stat-card {
+        background: var(--surface);
+        padding: 15px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        transition: all 0.3s ease;
+        position: relative;
         overflow: hidden;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
     }
 
-    th, td {
-        padding: 12px;
-        border-bottom: 1px solid #eaeaea;
-        text-align: left;
-        font-size: 15px;
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--brand-primary);
     }
 
-    th {
-        background-color: #f3f4f6;
-        color: #000000;
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--brand-primary);
+    }
+
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .stat-title {
+        font-size: 12px;
+        color: var(--gray-500);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .stat-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+    }
+
+    .stat-number {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--gray-800);
+        line-height: 1;
+    }
+
+    /* WIDER Search Section */
+    .search-section {
+        margin-bottom: 15px;
+    }
+
+    .search-container {
+        position: relative;
+        max-width: 500px; /* INCREASED from 400px */
+        margin: 0 auto;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 10px 10px 10px 36px;
         font-size: 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        box-shadow: var(--shadow-xs);
+        transition: all 0.3s ease;
+        outline: none;
+        font-family: var(--font-body);
     }
 
-    .badge {
-        font-size: 14px;
-        padding: 5px 10px;
+    .search-input:focus {
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-400);
+        font-size: 16px;
+    }
+
+    /* Section Headers */
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        padding: 0;
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+
+    .section-badge {
+        background: var(--brand-primary);
+        color: white;
+        padding: 4px 12px;
+        border-radius: var(--radius-full);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* Data Table - TALLER for more visibility */
+    .data-table-container {
+        background: var(--surface);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        margin-bottom: 15px;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        max-height: 550px; /* INCREASED from 450px - MORE ROWS VISIBLE */
+        scroll-behavior: smooth;
+        scrollbar-width: thin;
+        scrollbar-color: var(--gray-300) var(--gray-100);
+    }
+
+    .table-wrapper::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .table-wrapper::-webkit-scrollbar-track {
+        background: var(--gray-100);
         border-radius: 4px;
     }
 
-    .btn {
-        font-size: 14px;
-        padding: 6px 12px;
-        margin: 2px;
+    .table-wrapper::-webkit-scrollbar-thumb {
+        background: var(--gray-300);
+        border-radius: 4px;
     }
 
-    h2 {
-        text-align: center;
-        margin: 40px 0 20px;
+    .table-wrapper::-webkit-scrollbar-thumb:hover {
+        background: var(--gray-400);
     }
-    
-    .action-buttons {
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--surface);
+        font-size: 13px;
+    }
+
+    .table-header {
+        background: var(--bg-secondary);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .table-header th {
+        padding: 12px 16px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 11px;
+        color: var(--gray-600);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+
+    .table-row {
+        transition: all 0.2s ease;
+        border-bottom: 1px solid #f5f5f5;
+    }
+
+    .table-row:hover {
+        background: var(--surface-hover);
+    }
+
+    .table-row:last-child {
+        border-bottom: none;
+    }
+
+    .table-cell {
+        padding: 14px 16px;
+        vertical-align: middle;
+        font-size: 10px;
+        line-height: 1;
+    }
+
+    /* Employee Info */
+    .employee-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .employee-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-full);
+        background: var(--brand-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 12px;
+        flex-shrink: 0;
+    }
+
+    .employee-info {
+        flex-grow: 1;
+        min-width: 0;
+    }
+
+    .employee-name {
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 3px;
+        font-size: 13px;
+    }
+
+    .employee-email {
+        color: var(--gray-500);
+        font-size: 11px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Status Badges */
+    .status-container {
         display: flex;
         flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        border: 1px solid;
+        transition: all 0.2s ease;
+    }
+
+    .status-pending {
+        background: var(--warning-light);
+        color: #92400e;
+        border-color: #fde68a;
+    }
+
+    .status-approved {
+        background: var(--success-light);
+        color: #065f46;
+        border-color: #a7f3d0;
+    }
+
+    .status-rejected {
+        background: var(--danger-light);
+        color: #991b1b;
+        border-color: #fecaca;
+    }
+
+    .status-inactive {
+        background: var(--gray-100);
+        color: var(--gray-600);
+        border-color: var(--gray-200);
+    }
+
+    /* Action Buttons */
+    .action-group {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 7px 10px;
+        font-size: 11px;
+        font-weight: 500;
+        border-radius: var(--radius-sm);
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        white-space: nowrap;
+        font-family: var(--font-body);
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--brand-primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #ea580c;
+        color: white;
+    }
+
+    .btn-success {
+        background: var(--success);
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #059669;
+        color: white;
+    }
+
+    .btn-warning {
+        background: var(--warning);
+        color: white;
+    }
+
+    .btn-warning:hover {
+        background: #d97706;
+        color: white;
+    }
+
+    .btn-danger {
+        background: var(--danger);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+        color: white;
+    }
+
+    .btn-outline {
+        background: var(--surface);
+        color: var(--brand-primary);
+        border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+        background: var(--brand-primary);
+        color: white;
+        border-color: var(--brand-primary);
+    }
+
+    .btn-sm {
+        padding: 5px 8px;
+        font-size: 10px;
+    }
+
+    /* Modals */
+    .modal-content {
+        border: none;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xl);
+        background: var(--surface);
+    }
+
+    .modal-header {
+        background: var(--bg-secondary);
+        border-radius: var(--radius-md) var(--radius-md) 0 0;
+        padding: 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--gray-800);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .modal-footer {
+        background: var(--bg-secondary);
+        border-radius: 0 0 var(--radius-md) var(--radius-md);
+        padding: 15px 20px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        background: var(--surface);
+        transition: all 0.2s ease;
+        outline: none;
+        resize: vertical;
+        font-family: var(--font-body);
+    }
+
+    .form-control:focus {
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+    }
+
+    .form-help {
+        margin-top: 6px;
+        font-size: 11px;
+        color: var(--gray-500);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* Empty States */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        background: var(--surface);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        margin: 20px 0;
+    }
+
+    .empty-icon {
+        width: 50px;
+        height: 50px;
+        margin: 0 auto 15px;
+        background: var(--brand-light);
+        border-radius: var(--radius-full);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: var(--brand-primary);
+    }
+
+    .empty-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 6px;
+    }
+
+    .empty-description {
+        color: var(--gray-500);
+        font-size: 13px;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    /* Loading States */
+    .loading-spinner {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        border-top-color: transparent;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-in {
+        animation: slideInUp 0.3s ease-out;
+    }
+
+    /* Better use of large screens */
+    @media (min-width: 1400px) {
+        .timesheet-container {
+            padding: 15px 30px; /* More breathing room on large screens */
+        }
+       
+        .stats-bar {
+            max-width: 1400px; /* Even wider on very large screens */
+        }
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 1400px) {
+        .content-wrapper {
+            max-width: 1200px;
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .content-wrapper {
+            max-width: 100%;
+            padding: 0 15px;
+        }
+       
+        .stats-bar {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .timesheet-container {
+            padding: 10px;
+        }
+       
+        .page-title {
+            font-size: 20px;
+        }
+       
+        .stats-bar {
+            grid-template-columns: 1fr;
+        }
+       
+        .table-wrapper {
+            max-height: 400px;
+        }
+       
+        .action-group {
+            flex-direction: column;
+            width: 100%;
+        }
+       
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+       
+        .table-cell {
+            padding: 12px;
+        }
+       
+        .employee-card {
+            flex-direction: column;
+            text-align: center;
+            gap: 8px;
+        }
+
+        .search-container {
+            max-width: 100%;
+        }
+    }
+
+    /* Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<h1 style="text-align: center;">Pending Timesheets</h1>
+<div class="timesheet-container">
+    <div class="content-wrapper">
+        <!-- Simple Header -->
+        <div class="page-header">
+            <h1 class="page-title">Pending Timesheets</h1>
+        </div>
 
-{% if employees_needing_timesheets %}
-<h2>Employees Who Have Not Submitted Timesheets</h2>
-<input type="text" id="searchInputMissing" class="search-bar" placeholder="🔍 Search by name..." onkeyup="filterMissingTable()"/>
-
-<div class="table-wrapper">
-    <table id="missingTable">
-        <thead>
-            <tr>
-                <th>Employee Name (Email)</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for employee in employees_needing_timesheets %}
-            <tr>
-                <td>{{ employee.name }} ({{ employee.email }})</td>
-                <td><span class="badge bg-warning text-dark">Not Submitted</span></td>
-                <td>N/A</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% endif %}
-
-{% if employees_with_submissions %}
-<h2>Employees Who Have Submitted Timesheets</h2>
-<input type="text" id="searchInput" class="search-bar" placeholder="🔍 Search by name..." onkeyup="filterTable()"/>
-
-<div class="table-wrapper">
-    <table id="timesheetTable">
-        <thead>
-            <tr>
-                <th>Employee Name (Email)</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for data in employees_with_submissions %}
-            <tr>
-                <td>{{ data.employee.name }} ({{ data.employee.email }})</td>
-                <td>
-                    {% if 'Pending' in data.statuses %}
-                        <span class="badge bg-warning text-dark">Pending</span>
-                    {% elif 'Rejected' in data.statuses %}
-                        <span class="badge bg-danger">Rejected</span>
-                        <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#viewReasonModal"
-                                onclick='setViewReason({{ data.manager_remarks|tojson }})'>View Reason</button>
-                    {% else %}
-                        <span class="badge bg-success">Approved</span>
-                    {% endif %}
-                </td>
-                <td>
-                    <div class="action-buttons">
-                        <a href="{{ url_for('view_employee_timesheets', employee_id=data.employee.id) }}" class="btn btn-primary">View</a>
-                        
-                        {% set month = data.last_submission_date.strftime('%B %Y') if data.last_submission_date else 'Unknown' %}
-
-                        {% if 'Pending' in data.statuses or 'Submitted' in data.statuses %}
-                        <form method="POST" action="{{ url_for('approve_timesheets', employee_id=data.employee.id, month=month) }}" style="display:inline;">
-                            <button type="submit" class="btn btn-success">Approve</button>
-                        </form>
-                        {% endif %}
-
-                        <!-- Reject button - always visible -->
-                        <!-- PLACE 1: Add the onclick handler to each reject button -->
-                        <button type="button" class="btn btn-danger" data-bs-toggle="modal"
-                            data-bs-target="#rejectReasonModal"
-                            onclick="setRejectModalData('{{ url_for('reject_timesheets', employee_id=data.employee.id, month=month) }}')">
-                            Reject
-                        </button>
+        <!-- Stats Overview -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Pending Review</span>
+                    <div class="stat-icon" style="background: var(--warning-light); color: #92400e;">
+                        <i class="fas fa-hourglass-half"></i>
                     </div>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% endif %}
+                </div>
+                <div class="stat-number">{{ employees_with_submissions | selectattr('has_pending') | list | length }}</div>
+            </div>
+           
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Approved</span>
+                    <div class="stat-icon" style="background: var(--success-light); color: #065f46;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+                <div class="stat-number">{{ employees_with_submissions | selectattr('has_approved') | list | length }}</div>
+            </div>
+           
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Missing</span>
+                    <div class="stat-icon" style="background: var(--danger-light); color: #991b1b;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                </div>
+                <div class="stat-number">{{ employees_needing_timesheets | length }}</div>
+            </div>
+        </div>
 
-<!-- Reject Modal -->
-<div class="modal fade" id="rejectReasonModal" tabindex="-1" aria-labelledby="rejectReasonModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <!-- PLACE 2: Add the empty action attribute to the reject form -->
-      <form method="POST" id="rejectForm" action="">
-        <div class="modal-header">
-          <h5 class="modal-title">Reject Timesheet</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        {% if employees_needing_timesheets %}
+        <!-- Missing Submissions Section -->
+        <div class="section-header">
+            <div class="section-title">
+                <i class="fas fa-exclamation-circle" style="color: var(--danger);"></i>
+                Missing Submissions
+                <span class="section-badge">{{ employees_needing_timesheets | length }}</span>
+            </div>
         </div>
-        <div class="modal-body">
-          <label for="manager_remarks">Reason for Rejection:</label>
-          <textarea name="manager_remarks" id="manager_remarks" class="form-control" required></textarea>
+
+        <div class="search-section">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="searchInputMissing" class="search-input"
+                       placeholder="Search employees with missing timesheets..."
+                       onkeyup="filterMissingTable()" />
+            </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-danger">Reject & Reopen</button>
+
+        <div class="data-table-container animate-in">
+            <div class="table-wrapper">
+                <table class="data-table" id="missingTable">
+                    <thead class="table-header">
+                        <tr>
+                            <th><i class="fas fa-user" style="margin-right: 6px;"></i>Employee</th>
+                            <th><i class="fas fa-info-circle" style="margin-right: 6px;"></i>Status</th>
+                            <th><i class="fas fa-cog" style="margin-right: 6px;"></i>Action Required</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for employee in employees_needing_timesheets %}
+                        <tr class="table-row animate-in">
+                            <td class="table-cell">
+                                <div class="employee-card">
+                                    <div class="employee-avatar">
+                                        {{ employee.name[:2].upper() }}
+                                    </div>
+                                    <div class="employee-info">
+                                        <div class="employee-name">{{ employee.name }}</div>
+                                        <div class="employee-email">{{ employee.email }}</div>
+                                    </div>
+                                </div>
+                                {% if employee.is_deactivated %}
+                                <span class="status-badge status-inactive" style="margin-top: 8px;">
+                                    <i class="fas fa-user-slash"></i>
+                                    Deactivated
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="table-cell">
+                                <span class="status-badge status-rejected">
+                                    <i class="fas fa-clock"></i>
+                                    Awaiting Submission
+                                </span>
+                            </td>
+                            <td class="table-cell">
+                                <span style="color: var(--gray-500); font-style: italic; font-size: 12px;">
+                                    <i class="fas fa-info-circle"></i>
+                                    Employee needs to submit timesheet
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
-      </form>
+        {% endif %}
+
+        {% if employees_with_submissions %}
+        <!-- Submitted Timesheets Section -->
+        <div class="section-header">
+            <div class="section-title">
+                <i class="fas fa-clipboard-check" style="color: var(--success);"></i>
+                Timesheet Submissions
+                <span class="section-badge">{{ employees_with_submissions | length }}</span>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="searchInput" class="search-input"
+                       placeholder="Search submitted timesheets..."
+                       onkeyup="filterTable()" />
+            </div>
+        </div>
+
+        <div class="data-table-container animate-in">
+            <div class="table-wrapper">
+                <table class="data-table" id="timesheetTable">
+                    <thead class="table-header">
+                        <tr>
+                            <th><i class="fas fa-user" style="margin-right: 6px;"></i>Employee</th>
+                            <th><i class="fas fa-flag" style="margin-right: 6px;"></i>Status</th>
+                            <th><i class="fas fa-tools" style="margin-right: 6px;"></i>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for data in employees_with_submissions %}
+                        <tr class="table-row animate-in">
+                            <td class="table-cell">
+                                <div class="employee-card">
+                                    <div class="employee-avatar">
+                                        {{ data.employee.name[:2].upper() }}
+                                    </div>
+                                    <div class="employee-info">
+                                        <div class="employee-name">{{ data.employee.name }}</div>
+                                        <div class="employee-email">{{ data.employee.email }}</div>
+                                    </div>
+                                </div>
+                                {% if data.employee.is_deactivated %}
+                                <span class="status-badge status-inactive" style="margin-top: 8px;">
+                                    <i class="fas fa-user-slash"></i>
+                                    Deactivated
+                                </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="table-cell">
+                                <div class="status-container">
+                                    {% if data.has_pending %}
+                                        <span class="status-badge status-pending">
+                                            <i class="fas fa-hourglass-half"></i>
+                                            Pending Review
+                                        </span>
+                                    {% endif %}
+                                    {% if data.has_approved %}
+                                        <span class="status-badge status-approved">
+                                            <i class="fas fa-check-circle"></i>
+                                            Approved
+                                        </span>
+                                    {% endif %}
+                                    {% if 'Rejected' in data.statuses %}
+                                        <span class="status-badge status-rejected">
+                                            <i class="fas fa-times-circle"></i>
+                                            Rejected
+                                        </span>
+                                        <button class="btn btn-outline btn-sm" data-bs-toggle="modal"
+                                                data-bs-target="#viewReasonModal"
+                                                onclick='setViewReason({{ data.manager_remarks|tojson }})'>
+                                            <i class="fas fa-eye"></i>
+                                            View Reason
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                           
+                            <td class="table-cell">
+                                <div class="action-group">
+                                    <a href="{{ url_for('view_employee_timesheets', employee_id=data.employee.id) }}"
+                                       class="btn btn-primary btn-sm">
+                                        <i class="fas fa-eye"></i>
+                                        View Details
+                                    </a>
+                                   
+                                    {% set month = data.month if data.month else 'Unknown' %}
+                                   
+                                    {% if data.has_pending %}
+                                        <form method="POST"
+                                              action="{{ url_for('approve_timesheets', employee_id=data.employee.id, month=month) }}"
+                                              style="display:inline;">
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                <i class="fas fa-check"></i>
+                                                Approve
+                                            </button>
+                                        </form>
+                                        <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal"
+                                                data-bs-target="#rejectReasonModal"
+                                                onclick="setRejectModalData('{{ url_for('reject_timesheets', employee_id=data.employee.id, month=month) }}', 'Reject Pending Timesheet')">
+                                            <i class="fas fa-times"></i>
+                                            Reject
+                                        </button>
+                                    {% endif %}
+                                   
+                                    {% if data.has_approved %}
+                                        <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal"
+                                                data-bs-target="#rejectReasonModal"
+                                                onclick="setRejectModalData('{{ url_for('reject_approved_timesheets', employee_id=data.employee.id, month=month) }}', 'Reject Approved Timesheet')">
+                                            <i class="fas fa-undo"></i>
+                                            Reverse Approval
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if not employees_needing_timesheets and not employees_with_submissions %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <h3 class="empty-title">No Employees Found</h3>
+            <p class="empty-description">
+                There are currently no employees in the system. Add employees to start managing their timesheets.
+            </p>
+        </div>
+        {% endif %}
     </div>
-  </div>
+</div>
+
+<!-- Rejection Modal -->
+<div class="modal fade" id="rejectReasonModal" tabindex="-1" aria-labelledby="rejectReasonModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="rejectForm" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="rejectReasonModalLabel">
+                        <i class="fas fa-times-circle"></i>
+                        Reject Timesheet
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="manager_remarks" class="form-label">
+                            <i class="fas fa-comment-alt"></i>
+                            Reason for Rejection
+                        </label>
+                        <textarea class="form-control" id="manager_remarks" name="manager_remarks" rows="4"
+                                  placeholder="Please provide specific feedback on what needs to be corrected..."
+                                  required></textarea>
+                        <div class="form-help">
+                            <i class="fas fa-info-circle"></i>
+                            This feedback will be sent to the employee via email.
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-paper-plane"></i>
+                        Send Rejection
+                    </button>
+                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <!-- View Reason Modal -->
 <div class="modal fade" id="viewReasonModal" tabindex="-1" aria-labelledby="viewReasonModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Rejection Reason</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body" id="viewReasonModalBody">
-        No reason provided.
-      </div>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-comment-dots"></i>
+                    Rejection Feedback
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div style="background: var(--danger-light); border: 1px solid #fecaca; border-radius: var(--radius-sm); padding: 15px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                        <i class="fas fa-user-tie" style="color: var(--danger);"></i>
+                        <strong style="color: #991b1b; font-size: 14px;">Manager's Feedback:</strong>
+                    </div>
+                    <div id="viewReasonModalBody" style="color: var(--gray-700); line-height: 1.5; font-size: 14px;">
+                        <!-- JS sets reason here -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+            </div>
+        </div>
     </div>
-  </div>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
     function filterMissingTable() {
-        let input = document.getElementById("searchInputMissing").value.toLowerCase();
-        let rows = document.querySelectorAll("#missingTable tbody tr");
-        rows.forEach(row => {
-            const text = row.querySelector("td").textContent.toLowerCase();
-            row.style.display = text.includes(input) ? "" : "none";
+        const input = document.getElementById("searchInputMissing").value.toLowerCase();
+        const rows = document.querySelectorAll("#missingTable tbody tr");
+       
+        rows.forEach((row, index) => {
+            const text = row.textContent.toLowerCase();
+            const isVisible = text.includes(input);
+            row.style.display = isVisible ? "" : "none";
+           
+            if (isVisible) {
+                row.style.animationDelay = `${index * 0.05}s`;
+                row.classList.add('animate-in');
+            }
         });
     }
 
     function filterTable() {
-        let input = document.getElementById("searchInput").value.toLowerCase();
-        let rows = document.querySelectorAll("#timesheetTable tbody tr");
-        rows.forEach(row => {
-            const text = row.querySelector("td").textContent.toLowerCase();
-            row.style.display = text.includes(input) ? "" : "none";
+        const input = document.getElementById("searchInput").value.toLowerCase();
+        const rows = document.querySelectorAll("#timesheetTable tbody tr");
+       
+        rows.forEach((row, index) => {
+            const text = row.textContent.toLowerCase();
+            const isVisible = text.includes(input);
+            row.style.display = isVisible ? "" : "none";
+           
+            if (isVisible) {
+                row.style.animationDelay = `${index * 0.05}s`;
+                row.classList.add('animate-in');
+            }
         });
     }
 
-    // PLACE 3: Add the setRejectModalData function
-    function setRejectModalData(url) {
+    function setRejectModalData(url, title = 'Reject Timesheet') {
         document.getElementById("rejectForm").action = url;
+        document.getElementById("rejectReasonModalLabel").innerHTML = `<i class="fas fa-times-circle"></i> ${title}`;
         document.getElementById("manager_remarks").value = "";
+       
+        setTimeout(() => {
+            document.getElementById("manager_remarks").focus();
+        }, 300);
     }
 
     function setViewReason(reason) {
-        document.getElementById("viewReasonModalBody").innerText = reason || "No reason provided.";
+        const modalBody = document.getElementById("viewReasonModalBody");
+        modalBody.innerText = reason || "No specific reason was provided by the manager.";
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            form.addEventListener('submit', function(e) {
+                const submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn && !submitBtn.disabled) {
+                    const originalContent = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<span class="loading-spinner"></span> Processing...';
+                    submitBtn.disabled = true;
+                   
+                    setTimeout(() => {
+                        submitBtn.innerHTML = originalContent;
+                        submitBtn.disabled = false;
+                    }, 5000);
+                }
+            });
+        });
+
+        const tableRows = document.querySelectorAll('.table-row');
+        tableRows.forEach((row, index) => {
+            row.style.animationDelay = `${index * 0.05}s`;
+            row.classList.add('animate-in');
+        });
+
+        let searchTimeout;
+        const searchInputs = document.querySelectorAll('.search-input');
+        searchInputs.forEach(input => {
+            input.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    if (input.id === 'searchInputMissing') {
+                        filterMissingTable();
+                    } else {
+                        filterTable();
+                    }
+                }, 300);
+            });
+        });
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            const activeSearch = document.querySelector('.search-input:not([style*="display: none"])');
+            if (activeSearch) {
+                activeSearch.focus();
+            }
+        }
+    });
 </script>
 {% endblock %}
