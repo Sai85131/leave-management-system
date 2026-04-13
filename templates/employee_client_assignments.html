@@ -252,11 +252,13 @@
                     </thead>
                     <tbody id="tableBody">
                         {% for employee in employees_data %}
-                        <tr class="employee-row" 
-                            data-employee-name="{{ employee.name.lower() }}"
+
+                       <tr class="employee-row" 
+                            data-employee-name="{{ employee.name | lower }}"
                             data-clients="{{ employee.clients|join(' ')|lower }}"
-                            data-skills="{{ employee.skills.lower() }}">
+                            data-skills="{{ employee.skills | string | lower }}">
                             <td>
+
                                 <div class="employee-name">{{ employee.name }}</div>
                                 <div class="employee-id">ID: {{ employee.employee_id }}</div>
                             </td>

@@ -665,7 +665,13 @@
                                 <em>None</em>
                                 {% endif %}
                             </td>
-                            <td class="text-muted">{{ employee.skills }}</td>
+                           <td class="text-muted">
+    {% if employee.skills %}
+        {{ employee.skills | map(attribute='name') | join(', ') }}
+    {% else %}
+        <em>No skills</em>
+    {% endif %}
+</td>
                             <td class="text-muted">{{ employee.region or '-' }}</td>
                             <td>
                                 <div class="action-buttons">
